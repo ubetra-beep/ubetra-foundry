@@ -1,0 +1,88 @@
+# Ubetra Foundry process
+
+End-to-end engineering workflow for a custom cage. The skill enforces ergonomic defaults, keep-out zones, thread engagement, blind-hole skin, and 360° QA. Supply measurements, style, ring, lock, and material; leave the rest to the skill.
+
+Write every run to a new versioned folder. Do not overwrite an earlier version. Avoid folder names `dist`, `build`, `out`, `coverage`, and `target`.
+
+## Step 1: Anatomy and ring intake
+
+Collect only the core measurements. The skill fills ergonomic defaults.
+
+**Anatomy (mm, inner clearance)**
+
+- Coverage length: rear rim to nose tip. For a downward-angled ring-locked cage, give top and bottom lengths so the dorsal wall can run longer.
+- Rear shaft entrance: width × height
+- Coronal neck-down: width × height, plus headlock slope when known
+- Internal head: width × height
+- Downward bend angle when the cage is curved (straight default is 3°)
+
+**Base ring**
+
+If ring size or style is omitted, ask before building the ring. One size or a multi-size set is valid.
+
+Kink3D #0–#7 inner diameters: 38.1, 41.3, 44.5, 47.6, 50.8, 54.0, 57.2, 60.3 mm. Common range is 44.5–47.6 mm. Target a snug one-finger fit that does not restrict circulation. Custom IDs and oval rings are supported.
+
+Ring styles: Standard, Curved/Ergo, XD/Tight-gap, Oval/Anatomical.
+
+**Retention**
+
+- Proven frenum-piercing lock, or
+- Two-screw M4 security top lock: at least 4 mm straight thread engagement per screw, at least 1.2 mm blind ceiling skin
+
+Other piercing modes (`ampallang`, `apadravya`, `pa` / `prince_albert`, `reverse_pa`) are parameterized and watertight-checked, not print-proven.
+
+**Shell and material**
+
+Solid, titanium filigree, or ornate Celtic wireframe. Materials: Ti-6Al-4V, CP Ti, PA12, 316L.
+
+## Step 2: Fast draft pass, then final mesh
+
+Keep compute low by proving shape before the fine mesh.
+
+1. Write a spec JSON per `skills/ubetra-foundry/scripts/schema.json` for standard solid or piercing builds. Custom filigree, wireframe, bent-spine, ring-lock, and modular-insert assemblies use the same SDF pipeline (`sdf_ops.py` with numpy, scipy, scikit-image, trimesh, manifold3d). Use smooth SDF unions and subtractions. Do not apply hard post-mesh booleans or mesh-offset pads.
+2. Draft at **0.4 mm** voxels:
+
+   ```bash
+   python scripts/generate.py --spec <spec.json> --out <run_dir>_draft --draft
+   ```
+
+3. Run automated QA and 6-axis renders. Confirm watertightness, single body, wall and bridge floors, thread engagement, blind-hole skin, and the top-region keep-out.
+4. After the draft is accepted, build the final mesh at **0.22 mm** voxels:
+
+   ```bash
+   python scripts/generate.py --spec <spec.json> --out <run_dir>_final --final
+   ```
+
+5. Re-run QA and the full 360° 6-axis sharp-edge and dihedral-angle inspection before export.
+
+Deliver native 3MF as the primary file and STL as archive/fallback. Include the 6-axis grid, close-ups, cutaways, and a short measurement summary.
+
+## Step 3: Markup-driven iteration
+
+1. Open a render (grid, close-up, or cutaway).
+2. Circle only the defects.
+3. Upload the marked screenshot with: **Keep everything I didn't mark unchanged.**
+4. Freeze unmarked geometry. Change only the circled regions.
+5. Re-verify 360° 6-axis views and dihedral angles. Round unintended sharp crests, pointed finials, boxy slots, or unrounded rims with SDF filleting and Taubin smoothing, then re-check before export.
+
+Repeat until the marked defects are gone and QA still passes.
+
+## Step 4: Optional modular addons
+
+The base cage interior stays smooth unless the user explicitly asks for pointed or anti-erection features.
+
+When those features are requested, build them as removable post-install modules. They attach after the smooth cage is seated and locked. A typical form is a two-piece bolted spiked clamshell built directly around the finished cage SDF, with verified slide-in clearance and zero internal contact during installation.
+
+Specify protrusion depths, minimum tip diameter (at least 1 mm), fastener size, and clearance. Prototype-check hinge or screw clearance and printability before metal printing.
+
+## Step 5: Slicer, print, and studio renders
+
+1. Open the 3MF (or STL) in the slicer. Check orientation, supports, hole fidelity, and that mating faces still have 0.20–0.25 mm assembly clearance.
+2. Record print weights from the QA report mass table:
+   - DMLS titanium: Ti-6Al-4V at 4.43 g/cm³, CP Ti at 4.51 g/cm³
+   - MJF PA12 at 1.01 g/cm³
+   - 316L at 7.99 g/cm³
+3. Hold the skill tolerances: wall thickness typically 1.9–2.0 mm; filigree and wireframe hard floor at least 1.0 mm; blind skin at least 1.2 mm; top-lock thread engagement at least 4.0 mm.
+4. Optional: import the finished STL meshes into Blender and render with Cycles for a studio still or a robotic wire-welding animation.
+
+Remind the user to inspect the file in their slicer before sending it to print.

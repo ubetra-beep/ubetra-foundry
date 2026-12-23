@@ -1,0 +1,45 @@
+{
+  "name": "example_pa",
+  "anatomy": {
+    "coverage_length_mm": 65,
+    "shaft_width_in_mm": 35,
+    "shaft_height_in_mm": 32,
+    "glans_width_in_mm": 38,
+    "glans_height_in_mm": 38,
+    "glans_length_mm": 24,
+    "downward_bend_deg": 3
+  },
+  "piercing": {
+    "type": "pa",
+    "dist_from_tip_mm": 12,
+    "forward_tilt_deg": 12,
+    "hardware": {
+      "major_diameter_mm": 4,
+      "pitch_mm": 0.7,
+      "tap_drill_mm": 3.3,
+      "counterbore_diameter_mm": 6,
+      "counterbore_depth_mm": 2,
+      "length_mm": 16,
+      "tip_clearance_mm": 0.5
+    }
+  },
+  "shell": {
+    "wall_thickness_mm": 2,
+    "hole_fillet_radius_mm": 0.7,
+    "counterbore_fillet_radius_mm": 0.4,
+    "boss_ramp_deg": 24,
+    "target_thread_engagement_mm": 4.2,
+    "ventral_trough": {
+      "enabled": false
+    },
+    "front_opening": {
+      "enabled": true,
+      "style": "stadium",
+      "width_mm": 12,
+      "height_mm": 16
+    },
+    "ventral_window": {
+      "enabled": false
+    }
+  }
+}

@@ -1,0 +1,358 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Parametric Chastity Cage Specification",
+  "type": "object",
+  "required": [
+    "name",
+    "anatomy",
+    "piercing",
+    "shell"
+  ],
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Output file basename (e.g. 'cage_frenum_68mm')."
+    },
+    "anatomy": {
+      "type": "object",
+      "required": [
+        "coverage_length_mm",
+        "shaft_width_in_mm",
+        "shaft_height_in_mm",
+        "glans_width_in_mm",
+        "glans_height_in_mm"
+      ],
+      "properties": {
+        "coverage_length_mm": {
+          "type": "number",
+          "description": "Total cage length from rear rim to outer nose tip (mm)."
+        },
+        "shaft_width_in_mm": {
+          "type": "number",
+          "description": "Flaccid shaft width + clearance (inner width at rear sleeve, mm)."
+        },
+        "shaft_height_in_mm": {
+          "type": "number",
+          "description": "Flaccid shaft height + clearance (inner height at rear sleeve, mm)."
+        },
+        "glans_width_in_mm": {
+          "type": "number",
+          "description": "Glans width + clearance (inner width at glans peak, mm)."
+        },
+        "glans_height_in_mm": {
+          "type": "number",
+          "description": "Glans height + clearance (inner height at glans peak, mm)."
+        },
+        "glans_length_mm": {
+          "type": "number",
+          "description": "Length of glans chamber from corona to tip (mm)."
+        },
+        "waist_width_in_mm": {
+          "type": "number",
+          "description": "Optional coronal-neck waist inner width (mm)."
+        },
+        "waist_height_in_mm": {
+          "type": "number",
+          "description": "Optional coronal-neck waist inner height (mm)."
+        },
+        "waist_y_mm": {
+          "type": "number",
+          "description": "Optional distance from rear rim to waist constriction (mm)."
+        },
+        "downward_bend_deg": {
+          "type": "number",
+          "default": 3,
+          "description": "Gentle downward ventral slope in degrees."
+        },
+        "ring_id_mm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Optional paired base ring inner diameter (mm, reference)."
+        }
+      }
+    },
+    "piercing": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "frenum",
+            "ampallang",
+            "apadravya",
+            "pa",
+            "prince_albert",
+            "reverse_pa",
+            "none"
+          ],
+          "description": "Piercing retention mode. 'frenum' is battle-tested; others are newly parameterized."
+        },
+        "y_mm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Explicit distance from rear rim along Y (mm)."
+        },
+        "dist_from_tip_mm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Alternative: distance back from nose tip (mm)."
+        },
+        "dist_from_base_mm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Alternative: distance forward from rear rim (mm)."
+        },
+        "z_from_floor_mm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Height above ventral inner floor (mm)."
+        },
+        "vertical_offset_mm": {
+          "type": "number",
+          "default": 0
+        },
+        "horizontal_offset_mm": {
+          "type": "number",
+          "default": 0
+        },
+        "entry_side": {
+          "type": "string",
+          "enum": [
+            "left",
+            "right",
+            "dorsal",
+            "ventral"
+          ]
+        },
+        "axis_vector": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "blind_far_hole": {
+          "type": "boolean",
+          "default": true
+        },
+        "swell_radius_mm": {
+          "type": "number",
+          "default": 7.5,
+          "description": "Compact-support radius of smooth far-wall outer swell (mm)."
+        },
+        "hardware": {
+          "type": "object",
+          "properties": {
+            "major_diameter_mm": {
+              "type": "number",
+              "default": 4
+            },
+            "pitch_mm": {
+              "type": "number",
+              "default": 0.7
+            },
+            "tap_drill_mm": {
+              "type": "number",
+              "default": 3.3
+            },
+            "counterbore_diameter_mm": {
+              "type": "number",
+              "default": 6
+            },
+            "counterbore_depth_mm": {
+              "type": "number",
+              "default": 2.1
+            },
+            "far_hole_diameter_mm": {
+              "type": "number",
+              "default": 4
+            },
+            "length_mm": {
+              "type": "number",
+              "default": 26
+            },
+            "tip_clearance_mm": {
+              "type": "number",
+              "default": 0.5
+            }
+          }
+        }
+      }
+    },
+    "shell": {
+      "type": "object",
+      "required": [
+        "wall_thickness_mm"
+      ],
+      "properties": {
+        "wall_thickness_mm": {
+          "type": "number",
+          "default": 1.9
+        },
+        "superellipse_n": {
+          "type": "number",
+          "default": 2.5
+        },
+        "rear_rim_thickness_mm": {
+          "type": "number",
+          "default": 3.2
+        },
+        "rear_rim_slant_deg": {
+          "type": "number",
+          "default": 8
+        },
+        "rear_rim_roll_radius_mm": {
+          "type": "number",
+          "default": 1.5
+        },
+        "hole_fillet_radius_mm": {
+          "type": "number",
+          "default": 0.8
+        },
+        "counterbore_fillet_radius_mm": {
+          "type": "number",
+          "default": 0.4
+        },
+        "blind_bottom_fillet_mm": {
+          "type": "number",
+          "default": 0.8
+        },
+        "boss_ramp_deg": {
+          "type": "number",
+          "default": 22
+        },
+        "target_min_skin_mm": {
+          "type": "number",
+          "default": 1.2
+        },
+        "target_thread_engagement_mm": {
+          "type": "number",
+          "default": 4.2
+        },
+        "ventral_trough": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true
+            },
+            "depth_mm": {
+              "type": "number",
+              "default": 2.1
+            },
+            "width_mm": {
+              "type": "number",
+              "default": 14
+            }
+          }
+        },
+        "front_opening": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true
+            },
+            "style": {
+              "type": "string",
+              "enum": [
+                "rounded_rect",
+                "stadium",
+                "cat_eye"
+              ],
+              "default": "rounded_rect"
+            },
+            "width_mm": {
+              "type": "number",
+              "default": 14
+            },
+            "height_mm": {
+              "type": "number",
+              "default": 18
+            },
+            "corner_radius_mm": {
+              "type": "number",
+              "default": 3.5
+            },
+            "edge_fillet_mm": {
+              "type": "number",
+              "default": 0.8
+            },
+            "lip_thickening_mm": {
+              "type": "number",
+              "default": 0.45
+            }
+          }
+        },
+        "ventral_window": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true
+            },
+            "style": {
+              "type": "string",
+              "enum": [
+                "cat_eye",
+                "stadium"
+              ],
+              "default": "cat_eye"
+            },
+            "width_mm": {
+              "type": "number",
+              "default": 14
+            },
+            "height_mm": {
+              "type": "number",
+              "default": 8
+            },
+            "y_mm": {
+              "type": "number"
+            },
+            "edge_fillet_mm": {
+              "type": "number",
+              "default": 0.65
+            }
+          }
+        }
+      }
+    },
+    "materials": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number"
+      }
+    },
+    "resolution": {
+      "type": "object",
+      "properties": {
+        "draft_voxel_mm": {
+          "type": "number",
+          "default": 0.4
+        },
+        "final_voxel_mm": {
+          "type": "number",
+          "default": 0.22
+        }
+      }
+    }
+  }
+}
