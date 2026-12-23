@@ -1,0 +1,62 @@
+---
+name: ubetra-foundry
+aliases: [parametric-chastity-cage]
+description: Use when designing a new custom 3D-printable chastity cage (solid, titanium filigree, or ornate wireframe, with piercing lock or ergonomic ball-trap ring + two-screw top lock, or optional removable pointed inserts) from anatomy measurements, to generate watertight 3MF/STL meshes with full 360-degree 6-axis sharp-edge QA and renders.
+---
+
+# Ubetra Foundry — Parametric Chastity Cage Skill
+
+The generator scripts are bundled with this skill under `scripts/` (copy to a fresh working folder per project). Python environment requires: `numpy`, `scipy`, `scikit-image`, `trimesh`, `manifold3d`, `vtk`, `Pillow`, `matplotlib`.
+
+## 1. Intake checklist
+Collect (or confirm defaults for):
+1. **Anatomy, mm (inner clearance):** coverage length (rear rim to nose tip); shaft/rear entrance width and height (~36 × 32 mm baseline); glans/internal head width and height (~35 × 32 mm baseline) and length; coronal waist neck-down size and headlock slope (~63–64° baseline); downward anatomical bend angle (default 3° straight, or 15°–25° curved/bent downward when requested).
+2. **Base ring intake (mandatory prompt when omitted):**
+   - **If ring dimensions are not given, always ask the user what ring size(s) and style to make before building the ring** (one size or a multi-size set).
+   - **Standard inner-diameter sizing (Kink3D #0–#7 reference, ~3.2 mm steps):** `#0` 38.1 mm, `#1` 41.3 mm, `#2` 44.5 mm, `#3` 47.6 mm, `#4` 50.8 mm, `#5` 54.0 mm, `#6` 57.2 mm, `#7` 60.3 mm (most common: 44.5–47.6 mm; target snug "one-finger" fit without restricting circulation; custom IDs or oval rings also supported).
+   - **Ring styles:**
+     - **Standard:** ~8 mm axial thickness, flat plane; good default baseline.
+     - **Curved / Ergo:** ~5 mm backward sweep along the lower arc to relieve pressure under the scrotum and open the underside ball gap (watch for slip-out if paired with too loose an ID).
+     - **XD / Tight-gap:** +2.5 mm forward thickness to tighten the ball gap and boost rigidity against slip-out.
+     - **Oval / Anatomical:** same inner circumference as the nominal round ID, reshaped slightly wider than tall so the diagonal ball gap stays even around the cage and pubic/groin load spreads evenly.
+3. **Retention & hardware:**
+   - **Frenum piercing lock (proven):** recessed Ø6.0 × 2.1 mm button-head counterbore, Ø4.1 mm dual-side pockets for a 4.0 mm OD × 0.5 mm wall titanium tube, blind far-side pocket with flat bottom (≥ 1.2 mm skin). Left threaded bore: Ø4.1 mm for an M4 1D wire insert (PA12/nylon) or Ø3.3 mm for direct M4×0.7 tapping in titanium (carbide pre-drill). M4 button-head bolt (~26 mm underhead, threads near head only, ~2.9 mm shank through the 3.0 mm ID tube; a polished/modified titanium bike brake bolt can also be adapted).
+   - **Other piercings:** `ampallang`, `apadravya`, `pa`/`prince_albert`, `reverse_pa`, or `none`. Tell the user plainly when a piercing mode other than `frenum` is used: those are parameterized and watertight-checked but not print-proven.
+   - **Base ring / ball-trap ring + two-screw top lock:** ergonomic pressure-point-free base ring with a top mounting tab extending onto a solid, low-profile top pad on the cage, fastened by two M4 security screws with recessed counterbores in the ring tab and ≥ 4.0 mm of straight thread engagement per screw in blind top bosses (≥ 1.2 mm ceiling skin above the internal cavity; 0.20–0.25 mm assembly clearance between mating faces).
+4. **Ring-to-cage geometry & ergonomics (ring-locked cages):**
+   - **Longer top than bottom when angling down from a ring:** Whenever a ring-locked cage angles downward, extend the dorsal (top) wall further back toward the base ring than the ventral (bottom) wall so the rear entrance plane is angled/beveled rather than perpendicular. This matches the natural downward hang and opens an acceptable underside ring-to-cage ball gap (typically ~8–12 mm depending on anatomy and ring style) to prevent pinching the scrotum and perineal skin. *(Not required in a ringless/piercing-locked device.)*
+   - **Pressure-point-free ring cross-section:** Never build thin wire rings or sharp-cornered flat bands. Use a wide, generously rounded body-facing cross-section (stadium/pill or contoured teardrop/D-shape, ~7.5–9 mm axial width × ~5.5–7 mm radial thickness) with full semicircular or large-radius fillets on every inner and body-facing edge, a subtly relieved rear inner edge so it lies flat against the pubic bone and groin crease without digging in, and smooth generous fillets where the ring blends into the top mounting tab.
+5. **Shell style & material:** material (Ti-6Al-4V 4.43, CP Ti 4.51, PA12 1.01, 316L 7.99 g/cm³); wall thickness (default 1.9–2.0 mm); front tip opening (underside tip opening ~4 mm back from front inside plane, ~14 mm wide) and optional cat-eye drainage slot (~14 × 8 mm); shell style:
+   - **Solid:** smooth contoured interior with zero internal head ridges/bumps; preserve internal clearance without narrowing.
+   - **Titanium filigree / organic lattice:** solid narrow neck + extended coronal-lip band (~16 mm total solid span) so erections never hit filigree pressure points; full half-wall semicircular edge rounding (`R ≈ 0.50 × local wall thickness`, capped ~1.1 mm) on both inner and outer skins + ~1.0 mm in-plane corner rounding + volume-preserving Taubin smoothing across opening walls and rim collars so every strut has a pill/stadium cross-section ready for mirror polishing; hard minimum bridge width ≥ 1.0 mm everywhere (target ≥ 1.5–2.3 mm structural throat); preserve full shell wall thickness away from openings.
+   - **Ornate / Celtic wireframe:** sculptural interlaced rounded bars (≥ 1.5 mm target width/thickness, hard floor ≥ 1.0 mm) smooth-unioned with solid smooth pressure-bearing bands (rear entrance collar, coronal neck-down headlock band, top mounting spine, and front tip rim). Avoid flat-sided rectangular slots or pointed nose finials; every bar junction and collar transition must be fully rounded.
+   - **Mandatory solid keep-out zones:** top rear base-ring pad, top head crest (`Z_max` preserved), rear entrance rim, front nose/tip border, drainage slot border, and screw bosses.
+6. **Optional removable sharp-point / anti-erection inserts (placeholder — only when explicitly requested):**
+   - Keep the base cage interior completely smooth by default.
+   - When the user explicitly asks for intentional sharp points / anti-erection nubs, **never make them fixed features that scrape or contact tissue during installation**.
+   - Design them as **removable post-install modular pieces** that attach *after* the smooth base cage is already seated and locked—for example, a hinged top/side flap or detachable curved clamshell/insert panels carrying inward-facing conical points, retained by external clevis/barrel lugs with M3/M4 machine screws or captive pins (allowing smooth vs. pointed inserts to be swapped cleanly).
+
+## 2. Build workflow
+1. Write outputs to a new versioned folder; never overwrite an earlier version, and avoid folder names `dist`, `build`, `out`, `coverage`, `target`.
+2. For standard solid/piercing builds, write a spec JSON per `schema.json` and run:
+   `python scripts/generate.py --spec <spec.json> --out <run_dir> --draft` (0.4 mm voxels) then `--final` (0.22 mm voxels).
+3. For custom filigree, wireframe, bent-spine, ring-lock, or modular-insert assemblies, build directly in the same SDF pipeline (`sdf_ops.py` / numpy+scipy+skimage+trimesh+manifold3d) using smooth SDF unions/subtractions—never hard post-mesh booleans or mesh-offset pads (which leave seams and double ridges).
+4. **Mandatory QA & Full 360° 6-Axis Sharp-Edge Inspection (before delivering):**
+   - `watertight == True` and `body_count == 1` per printable part, with 0 loose fragments or slivers.
+   - Blind-hole skin ≥ 1.2 mm (screw bosses and top-lock ceiling).
+   - Thread engagement verified on the actual mesh: ≥ 4.0 mm straight bore when requested for top-lock screws; ≥ 1×D in metal or 1.5–2×D in plastic.
+   - Top-region downward-ray check: 0 openings cutting into the top ring-tab pad or head crest, `Z_max` preserved.
+   - Filigree/wireframe bridges: verify mid-wall throat, quarter-depth, and lip-to-lip skin widths (hard floor ≥ 1.0 mm).
+   - **Full 360° 6-axis sharp-edge inspection & rounding pass:** Render and visually inspect **at least 6 axis angles** covering a full 360° (`+X, -X, +Y, -Y, +Z, -Z` plus oblique 3/4 views and close-ups of the nose tip, rear rim, coronal collar transition, wireframe junctions, and ring-tab joint), alongside an automated mesh dihedral-angle / sharp-edge check. Identify any unintended sharp crests, pointed finials, boxy/flat-edged slots, or unrounded rims, round them off via SDF filleting + Taubin smoothing, and re-verify before export.
+   - Also inspect the longitudinal cutaway and 2D strut/hardware cross-section plots before reporting.
+
+## 3. Deliver, then polish
+- Export native **3MF** (primary deliverable) and **STL** (archive/fallback). Avoid zipped files when sharing directly.
+- Include renders (full 360° 6-axis grid, close-ups, and cutaways/sections) with a concise summary: watertightness, volume, mass by material, key internal/external dimensions, ring-to-cage ball gap, min bridge/wall thickness, thread engagement, and blind-hole skin.
+- Remind the user to inspect the file in their slicer.
+
+## Known limits
+- Non-frenum piercing modes are parameterized and watertight-checked but not yet print-proven.
+- Very thick entry bosses next to a sharp waist taper can show a slight step at the ramp's rear edge; blend with a wider smooth-union radius.
+- Apadravya blind skin can come out under 1.2 mm on the curved glans rim; widen the swell or shorten the pin.
+- Removable sharp-point insert modules are an architectural placeholder pattern and should be prototype-checked for hinge/screw clearance and printability before metal printing.

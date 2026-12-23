@@ -1,0 +1,50 @@
+{
+  "name": "example_apadravya",
+  "anatomy": {
+    "coverage_length_mm": 68,
+    "shaft_width_in_mm": 35,
+    "shaft_height_in_mm": 32,
+    "glans_width_in_mm": 39,
+    "glans_height_in_mm": 39,
+    "glans_length_mm": 25,
+    "downward_bend_deg": 3
+  },
+  "piercing": {
+    "type": "apadravya",
+    "dist_from_tip_mm": 14,
+    "entry_side": "dorsal",
+    "blind_far_hole": true,
+    "swell_radius_mm": 8,
+    "hardware": {
+      "major_diameter_mm": 4,
+      "pitch_mm": 0.7,
+      "tap_drill_mm": 3.3,
+      "counterbore_diameter_mm": 6,
+      "counterbore_depth_mm": 2.1,
+      "far_hole_diameter_mm": 4,
+      "length_mm": 36,
+      "tip_clearance_mm": 0.5
+    }
+  },
+  "shell": {
+    "wall_thickness_mm": 2,
+    "hole_fillet_radius_mm": 0.8,
+    "counterbore_fillet_radius_mm": 0.4,
+    "blind_bottom_fillet_mm": 0.8,
+    "boss_ramp_deg": 22,
+    "target_min_skin_mm": 1.2,
+    "target_thread_engagement_mm": 4.2,
+    "ventral_trough": {
+      "enabled": false
+    },
+    "front_opening": {
+      "enabled": true,
+      "style": "rounded_rect",
+      "width_mm": 12,
+      "height_mm": 16
+    },
+    "ventral_window": {
+      "enabled": false
+    }
+  }
+}
