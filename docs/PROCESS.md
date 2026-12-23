@@ -33,7 +33,7 @@ Other piercing modes (`ampallang`, `apadravya`, `pa` / `prince_albert`, `reverse
 
 **Shell and material**
 
-Solid, titanium filigree, or ornate Celtic wireframe. Materials: Ti-6Al-4V, CP Ti, PA12, 316L.
+Solid, titanium filigree, or ornate Celtic wireframe. Materials, for now: `PA12`, `PA12 S`, `316L Stainless`, `Ti-6Al-4V Titanium`. Follow [`docs/AGENT_INTAKE_SCRIPT.md`](AGENT_INTAKE_SCRIPT.md) or `skills/ubetra-foundry/scripts/intake_wizard.py`.
 
 ## Step 2: Fast draft pass, then final mesh
 
@@ -79,9 +79,10 @@ Specify protrusion depths, minimum tip diameter (at least 1 mm), fastener size, 
 
 1. Open the 3MF (or STL) in the slicer. Check orientation, supports, hole fidelity, and that mating faces still have 0.20–0.25 mm assembly clearance.
 2. Record print weights from the QA report mass table:
-   - DMLS titanium: Ti-6Al-4V at 4.43 g/cm³, CP Ti at 4.51 g/cm³
-   - MJF PA12 at 1.01 g/cm³
-   - 316L at 7.99 g/cm³
+   - Ti-6Al-4V Titanium at 4.43 g/cm³
+   - 316L Stainless at 7.99 g/cm³
+   - PA12 at 1.01 g/cm³
+   - PA12 S at 0.98 g/cm³
 3. Hold the skill tolerances: wall thickness typically 1.9–2.0 mm; filigree and wireframe hard floor at least 1.0 mm; blind skin at least 1.2 mm; top-lock thread engagement at least 4.0 mm.
 4. Optional: import the finished STL meshes into Blender and render with Cycles for a studio still or a robotic wire-welding animation.
 

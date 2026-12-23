@@ -17,6 +17,8 @@ build/
 # Scratch mesh exports (showcase media stays tracked)
 *.stl
 *.3mf
+!examples/**/*.stl
+!examples/**/*.3mf
 
 # Tooling / OS
 .pytest_cache/
