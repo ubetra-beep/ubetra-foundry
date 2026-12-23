@@ -10,7 +10,7 @@ Companion hardware-design skill and process to **UBETRA**, tested with Grok Bot.
 
 [Robotic-welding mirror-polished titanium cinematic (`media/celtic_v2_robot_traced_v2.mp4`)](media/celtic_v2_robot_traced_v2.mp4)
 
-Ubetra Foundry turns a short anatomy brief into print-ready cage geometry. In two or three prompts the skill produces:
+Ubetra Foundry turns a short anatomy brief into print-ready cage geometry. Agents follow [`docs/AGENT_INTAKE_SCRIPT.md`](docs/AGENT_INTAKE_SCRIPT.md) (or `skills/ubetra-foundry/scripts/intake_wizard.py`) so a first watertight build can start from a few prompts. Currently supported materials: `PA12`, `PA12 S`, `316L Stainless`, and `Ti-6Al-4V Titanium`. In two or three prompts the skill produces:
 
 - Watertight 3MF/STL parametric cages in solid, titanium filigree, or ornate Celtic wireframe
 - Ergonomic pressure-point-free base rings (Kink3D #0–#7 round, Curved/Ergo, XD, or Oval/Anatomical), with a longer dorsal wall on downward-angled cages for an anti-pinch ball gap
@@ -32,7 +32,7 @@ Copy `skills/ubetra-foundry/` into the skills directory used by your agent:
 | Cursor | `.cursor/skills/ubetra-foundry/` in the project, or the user skills directory |
 | Other agent frameworks | Any skills root the runtime scans for `SKILL.md` with YAML front matter |
 
-The skill name is `ubetra-foundry` (alias `parametric-chastity-cage`). After install, the agent should load `skills/ubetra-foundry/SKILL.md` and run the bundled scripts under `skills/ubetra-foundry/scripts/`.
+The skill name is `ubetra-foundry` (alias `parametric-chastity-cage`). After install, the agent should load `skills/ubetra-foundry/SKILL.md`, follow [`docs/AGENT_INTAKE_SCRIPT.md`](docs/AGENT_INTAKE_SCRIPT.md), and run the bundled scripts under `skills/ubetra-foundry/scripts/`.
 
 Copy the scripts into a fresh working folder for each project. Write outputs to a new versioned directory; do not overwrite an earlier version.
 
@@ -64,9 +64,17 @@ python skills/ubetra-foundry/scripts/generate.py \
 
 See `skills/ubetra-foundry/scripts/schema.json` for the JSON spec and `skills/ubetra-foundry/scripts/presets/` for starter files. Custom filigree, wireframe, bent-spine, ring-lock, and modular-insert assemblies are built in the same SDF pipeline (`sdf_ops.py`).
 
-### 3. Minimal copy-paste prompt
+### 3. Intake, then a minimal copy-paste prompt
 
-Full templates live in [`docs/EXAMPLE_PROMPTS.md`](docs/EXAMPLE_PROMPTS.md). Prompt 1 is:
+Ask the three rounds in [`docs/AGENT_INTAKE_SCRIPT.md`](docs/AGENT_INTAKE_SCRIPT.md), or run:
+
+```bash
+python3 skills/ubetra-foundry/scripts/intake_wizard.py --out spec.json
+python3 skills/ubetra-foundry/scripts/intake_wizard.py \
+  --non-interactive --preset celtic-ringed --out spec.json
+```
+
+Full templates live in [`docs/EXAMPLE_PROMPTS.md`](docs/EXAMPLE_PROMPTS.md). Prompt 1 matches the ringed Celtic example in [`examples/celtic-ringed-cage/`](examples/celtic-ringed-cage/):
 
 ```
 Use `ubetra-foundry` to design an ornate Celtic wireframe cage with a 20° downward bend, a 47.6 mm oval ball-trap ring, and a two-screw M4 top lock (4 mm+ thread contact) for Ti-6Al-4V:
@@ -80,7 +88,7 @@ Follow with a markup revision if needed, then an optional studio render. The ski
 
 ## Workflow
 
-The end-to-end process is in [`docs/PROCESS.md`](docs/PROCESS.md):
+The end-to-end process is in [`docs/PROCESS.md`](docs/PROCESS.md). Intake questions are scripted in [`docs/AGENT_INTAKE_SCRIPT.md`](docs/AGENT_INTAKE_SCRIPT.md):
 
 1. Anatomy and ring intake
 2. Fast draft pass, automated QA, then the final mesh
@@ -97,9 +105,12 @@ README.md
 LICENSE
 docs/PROCESS.md
 docs/EXAMPLE_PROMPTS.md
+docs/AGENT_INTAKE_SCRIPT.md
+examples/celtic-ringed-cage/   # ringed Celtic STLs, measurements, test prompt
 skills/ubetra-foundry/SKILL.md
 skills/ubetra-foundry/references/README.md
 skills/ubetra-foundry/scripts/
+skills/ubetra-foundry/scripts/intake_wizard.py
 media/                  # showcase MP4 and PNG renders
 ```
 

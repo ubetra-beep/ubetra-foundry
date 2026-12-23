@@ -1,6 +1,6 @@
 # Example prompts
 
-Copy-paste templates for Ubetra Foundry. The skill enforces ergonomic defaults, keep-out zones, thread engagement, blind-hole skin, and 360° QA. Leave those rules out of the prompt.
+Copy-paste templates for Ubetra Foundry. The skill enforces ergonomic defaults, keep-out zones, thread engagement, blind-hole skin, and 360° QA. Leave those rules out of the prompt. Collect missing measurements with [`AGENT_INTAKE_SCRIPT.md`](AGENT_INTAKE_SCRIPT.md). The ringed Celtic meshes for Prompt 1 live in [`examples/celtic-ringed-cage/`](../examples/celtic-ringed-cage/). Supported materials: `PA12`, `PA12 S`, `316L Stainless`, `Ti-6Al-4V Titanium`.
 
 ## Prompt 1 (New Custom Cage + Ring)
 

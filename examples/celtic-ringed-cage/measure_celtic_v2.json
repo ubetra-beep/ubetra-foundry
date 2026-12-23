@@ -1,0 +1,176 @@
+{
+  "units": "mm, mm3, g",
+  "tag": "final",
+  "voxel_mm": 0.22,
+  "celtic_cage_v2": {
+    "watertight": true,
+    "body_count": 1,
+    "bounds_mm": [
+      [
+        -20.61,
+        0.11,
+        -23.86
+      ],
+      [
+        20.6,
+        68.79,
+        23.6
+      ]
+    ],
+    "extents_mm": [
+      41.22,
+      68.67,
+      47.46
+    ],
+    "faces": 696958,
+    "volume_mm3": 11205.2,
+    "Ti6Al4V_g": 49.64,
+    "steel_316L_g": 89.53,
+    "PA12_g": 11.32
+  },
+  "celtic_ring_v2_47_6_oval": {
+    "watertight": true,
+    "body_count": 1,
+    "bounds_mm": [
+      [
+        -31.72,
+        -10.08,
+        -30.24
+      ],
+      [
+        31.72,
+        24.8,
+        28.5
+      ]
+    ],
+    "extents_mm": [
+      63.43,
+      34.88,
+      58.74
+    ],
+    "faces": 285692,
+    "volume_mm3": 8768.3,
+    "Ti6Al4V_g": 38.84,
+    "steel_316L_g": 70.06,
+    "PA12_g": 8.86
+  },
+  "combined": {
+    "volume_mm3": 19973.5,
+    "Ti6Al4V_g": 88.48,
+    "steel_316L_g": 159.59,
+    "PA12_g": 20.17
+  },
+  "downward_bend_deg": 20.0,
+  "rear_bevel_deg": 13.22,
+  "interior_anatomy": {
+    "rear_entrance_ID_mm": {
+      "width": 36.28,
+      "height": 31.66,
+      "at_s": 14.0
+    },
+    "neck_down_waist_ID_mm": {
+      "width": 29.0,
+      "height": 26.3,
+      "at_s": 35.0
+    },
+    "internal_head_ID_mm": {
+      "width": 35.29,
+      "height": 32.3,
+      "at_s": 42.0
+    },
+    "headlock_transition_deg_design": 63.1,
+    "front_tip_opening_width_mm": 13.74,
+    "wireframe_bar_minor_mm": {
+      "min": 2.23,
+      "median": 2.4,
+      "design_dia": 2.5
+    }
+  },
+  "ring_oval_47_6": {
+    "inner_width_mm": 51.06,
+    "inner_height_mm": 44.11,
+    "inner_perimeter_mm": 149.68,
+    "equiv_round_ID_mm": 47.64,
+    "design_equiv_ID_mm": 47.6,
+    "section_axial_width_mm": 8.27,
+    "section_radial_thickness_mm": 6.2
+  },
+  "lengths_and_ball_gaps": {
+    "dorsal_rear_y_mm": 0.11,
+    "lateral_rear_y_mm": 4.02,
+    "ventral_rear_y_mm": 8.36,
+    "nose_front_y_mm": 68.79,
+    "dorsal_wall_length_mm": 68.67,
+    "ventral_wall_length_mm": 60.43,
+    "dorsal_minus_ventral_mm": 8.24,
+    "ball_gap_underside_axial_mm": 10.16,
+    "ball_gap_underside_3d_min_mm": 13.15,
+    "ball_gap_diagonal_3d_min_mm": 11.53,
+    "ball_gap_lateral_axial_mm": 5.49,
+    "ball_gap_lateral_3d_min_mm": 8.71,
+    "ball_gap_dorsal_axial_mm": 1.55
+  },
+  "screws": {
+    "rear": {
+      "y_mm": 9.2,
+      "tap_drill_dia_mm": 3.3,
+      "boss_top_z_mm": 23.6,
+      "bore_floor_z_mm": 17.55,
+      "straight_thread_mm": 5.75,
+      "blind_skin_mm": 1.75,
+      "clearance_hole_dia_mm": 4.24,
+      "counterbore_dia_mm": 7.9,
+      "counterbore_floor_z_mm": 26.15
+    },
+    "front": {
+      "y_mm": 19.4,
+      "tap_drill_dia_mm": 3.3,
+      "boss_top_z_mm": 23.6,
+      "bore_floor_z_mm": 17.55,
+      "straight_thread_mm": 5.75,
+      "blind_skin_mm": 1.91,
+      "clearance_hole_dia_mm": 4.24,
+      "counterbore_dia_mm": 7.9,
+      "counterbore_floor_z_mm": 26.15
+    },
+    "mating_clearance_min_mm": 0.33,
+    "center_spacing_mm": 10.2,
+    "recommended": "M4x8 mm button-head pin-Torx, both screws"
+  },
+  "sharp_edge_qa": {
+    "cage": {
+      "part": "celtic_cage_v2",
+      "edges_checked": 1027488,
+      "p99_dihedral_deg": 12.76,
+      "p999_dihedral_deg": 20.49,
+      "max_dihedral_deg": 68.37,
+      "max_location_mm": [
+        17.99,
+        47.59,
+        -0.34
+      ],
+      "edges_gt_45deg": 16,
+      "edges_gt_60deg": 5,
+      "nose_region_max_deg": 41.34,
+      "neck_collar_max_deg": 44.42,
+      "pass": false
+    },
+    "ring": {
+      "part": "celtic_ring_v2_47_6_oval",
+      "edges_checked": 401544,
+      "p99_dihedral_deg": 7.07,
+      "p999_dihedral_deg": 13.77,
+      "max_dihedral_deg": 17.85,
+      "max_location_mm": [
+        6.22,
+        23.41,
+        24.11
+      ],
+      "edges_gt_45deg": 0,
+      "edges_gt_60deg": 0,
+      "nose_region_max_deg": 0.0,
+      "neck_collar_max_deg": 0.0,
+      "pass": true
+    }
+  }
+}

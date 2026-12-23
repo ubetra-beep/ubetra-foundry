@@ -8,6 +8,18 @@ description: Use when designing a new custom 3D-printable chastity cage (solid, 
 
 The generator scripts are bundled with this skill under `scripts/` (copy to a fresh working folder per project). Python environment requires: `numpy`, `scipy`, `scikit-image`, `trimesh`, `manifold3d`, `vtk`, `Pillow`, `matplotlib`.
 
+## 0. Structured intake
+Follow [`docs/AGENT_INTAKE_SCRIPT.md`](../../docs/AGENT_INTAKE_SCRIPT.md) in three short rounds (material/style/retention, measurements/ring, hardware/openings). Do not dump a long questionnaire. The CLI form is:
+
+```bash
+python3 skills/ubetra-foundry/scripts/intake_wizard.py --out spec.json
+python3 skills/ubetra-foundry/scripts/intake_wizard.py --non-interactive --preset celtic-ringed --out spec.json
+```
+
+Currently supported materials, strictly: `PA12` (1.01 g/cm³), `PA12 S` (0.98 g/cm³), `316L Stainless` (7.99 g/cm³), `Ti-6Al-4V Titanium` (4.43 g/cm³). Metal uses a Ø3.3 mm M4 tap bore; PA12 and PA12 S use a Ø4.1 mm M4 E-Z LOK wire-insert bore. Ti and 316L get mirror-polish filleting.
+
+A worked ringed Celtic example, with STLs and the matching test prompt, is in [`examples/celtic-ringed-cage/`](../../examples/celtic-ringed-cage/).
+
 ## 1. Intake checklist
 Collect (or confirm defaults for):
 1. **Anatomy, mm (inner clearance):** coverage length (rear rim to nose tip); shaft/rear entrance width and height (~36 × 32 mm baseline); glans/internal head width and height (~35 × 32 mm baseline) and length; coronal waist neck-down size and headlock slope (~63–64° baseline); downward anatomical bend angle (default 3° straight, or 15°–25° curved/bent downward when requested).
@@ -26,7 +38,7 @@ Collect (or confirm defaults for):
 4. **Ring-to-cage geometry & ergonomics (ring-locked cages):**
    - **Longer top than bottom when angling down from a ring:** Whenever a ring-locked cage angles downward, extend the dorsal (top) wall further back toward the base ring than the ventral (bottom) wall so the rear entrance plane is angled/beveled rather than perpendicular. This matches the natural downward hang and opens an acceptable underside ring-to-cage ball gap (typically ~8–12 mm depending on anatomy and ring style) to prevent pinching the scrotum and perineal skin. *(Not required in a ringless/piercing-locked device.)*
    - **Pressure-point-free ring cross-section:** Never build thin wire rings or sharp-cornered flat bands. Use a wide, generously rounded body-facing cross-section (stadium/pill or contoured teardrop/D-shape, ~7.5–9 mm axial width × ~5.5–7 mm radial thickness) with full semicircular or large-radius fillets on every inner and body-facing edge, a subtly relieved rear inner edge so it lies flat against the pubic bone and groin crease without digging in, and smooth generous fillets where the ring blends into the top mounting tab.
-5. **Shell style & material:** material (Ti-6Al-4V 4.43, CP Ti 4.51, PA12 1.01, 316L 7.99 g/cm³); wall thickness (default 1.9–2.0 mm); front tip opening (underside tip opening ~4 mm back from front inside plane, ~14 mm wide) and optional cat-eye drainage slot (~14 × 8 mm); shell style:
+5. **Shell style & material:** material is one of `PA12` (1.01 g/cm³), `PA12 S` (0.98 g/cm³), `316L Stainless` (7.99 g/cm³), or `Ti-6Al-4V Titanium` (4.43 g/cm³); wall thickness (PA12 / PA12 S 2.40 mm, metal 1.90 mm); thread prep Ø4.1 mm M4 E-Z LOK insert for PA12 / PA12 S, Ø3.3 mm tap for metal; mirror-polish filleting for Ti and 316L; front tip opening (underside tip opening ~4 mm back from front inside plane, ~14 mm wide) and optional cat-eye drainage slot (~14 × 8 mm); shell style:
    - **Solid:** smooth contoured interior with zero internal head ridges/bumps; preserve internal clearance without narrowing.
    - **Titanium filigree / organic lattice:** solid narrow neck + extended coronal-lip band (~16 mm total solid span) so erections never hit filigree pressure points; full half-wall semicircular edge rounding (`R ≈ 0.50 × local wall thickness`, capped ~1.1 mm) on both inner and outer skins + ~1.0 mm in-plane corner rounding + volume-preserving Taubin smoothing across opening walls and rim collars so every strut has a pill/stadium cross-section ready for mirror polishing; hard minimum bridge width ≥ 1.0 mm everywhere (target ≥ 1.5–2.3 mm structural throat); preserve full shell wall thickness away from openings.
    - **Ornate / Celtic wireframe:** sculptural interlaced rounded bars (≥ 1.5 mm target width/thickness, hard floor ≥ 1.0 mm) smooth-unioned with solid smooth pressure-bearing bands (rear entrance collar, coronal neck-down headlock band, top mounting spine, and front tip rim). Avoid flat-sided rectangular slots or pointed nose finials; every bar junction and collar transition must be fully rounded.
