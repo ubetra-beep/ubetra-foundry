@@ -26,6 +26,7 @@ from body import build_body
 from piercing import apply_piercing
 from qa import run_qa
 from render import render_all
+from watermark import sign_exported_meshes
 
 
 def _log(msg):
@@ -114,6 +115,8 @@ def main():
         _log(f"STL omitted (>25 MB); 3MF saved at {path_3mf} ({os.path.getsize(path_3mf) / 1e6:.2f} MB)")
     else:
         _log(f"Exported 3MF ({os.path.getsize(path_3mf) / 1e6:.2f} MB) and STL ({stl_bytes / 1e6:.2f} MB)")
+    signed = sign_exported_meshes([path_3mf, stl_exported])
+    _log(f"Signed {', '.join(os.path.basename(p) for p in signed)} with Ubetra Foundry watermark")
 
     # QA measurements
     report = run_qa(mesh, spec, body_info, p_info, genus=genus)

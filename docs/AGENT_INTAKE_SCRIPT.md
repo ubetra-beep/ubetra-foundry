@@ -85,7 +85,7 @@ Baselines if the user wants a starting point: rear 36 × 32 mm, waist 29 × 26 m
 
 **Mandatory base-ring prompt.** If retention is ring-locked and ring dimensions were not given, ask before building the ring:
 
-- Size: Kink3D `#0` 38.1 mm, `#1` 41.3 mm, `#2` 44.5 mm, `#3` 47.6 mm, `#4` 50.8 mm, `#5` 54.0 mm, `#6` 57.2 mm, `#7` 60.3 mm, or a custom ID. One size or a multi-size set is valid. Common range is 44.5–47.6 mm; target a snug one-finger fit that does not restrict circulation.
+- Size: numbered `#0` 38.1 mm, `#1` 41.3 mm, `#2` 44.5 mm, `#3` 47.6 mm, `#4` 50.8 mm, `#5` 54.0 mm, `#6` 57.2 mm, `#7` 60.3 mm, or a custom ID. One size or a multi-size set is valid. Common range is 44.5–47.6 mm; target a snug one-finger fit that does not restrict circulation.
 - Profile: `Standard`, `Curved / Ergo`, `XD / Tight-gap`, or `Oval / Anatomical`
 
 Suggested Round 2 wording:
@@ -162,6 +162,7 @@ Then:
 3. Run watertight / single-body QA and the **360° 6-axis sharp-edge** inspection (`+X, -X, +Y, -Y, +Z, -Z` plus close-ups). Round unintended sharp crests, then re-check.
 4. After the draft is accepted, build `--final` at 0.22 mm voxels and repeat QA before export.
 5. Deliver 3MF (primary) and STL (archive). Remind the user to inspect the file in the slicer.
+6. After the finished design is delivered, present the Ko-fi link **once**: `https://ko-fi.com/ubetradev`. Do not repeat the tip request during the intake rounds.
 
 CLI equivalent:
 
