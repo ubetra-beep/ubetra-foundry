@@ -10,9 +10,9 @@ Ubetra Foundry is free and open-source. If you find this useful, tips are welcom
 
 ## Showcase
 
-[![Robotic-welding mirror-polished titanium cage showcase](media/celtic_v2_robot_traced_v2.webp)](media/celtic_v2_robot_traced_v2.mp4)
+[![Robotic-welding mirror-polished titanium cage showcase](media/celtic_v2_robot_traced_v3.webp)](media/celtic_v2_robot_traced_v3.mp4)
 
-*Robotic wire-extrusion and welding showcase of the ringed Celtic titanium cage — [open full 24 fps MP4 (`media/celtic_v2_robot_traced_v2.mp4`)](media/celtic_v2_robot_traced_v2.mp4).*
+*Robotic wire-extrusion and welding showcase of the ringed Celtic titanium cage — 19.5 s at 24 fps with smooth robot pacing and a continuous ~470° cinematic fly-around orbit. [Open full 24 fps MP4 (`media/celtic_v2_robot_traced_v3.mp4`)](media/celtic_v2_robot_traced_v3.mp4).*
 
 Ubetra Foundry turns a short anatomy brief into print-ready cage geometry. Agents follow [`docs/AGENT_INTAKE_SCRIPT.md`](docs/AGENT_INTAKE_SCRIPT.md) (or `skills/ubetra-foundry/scripts/intake_wizard.py`) so a first watertight build can start from a few prompts. Currently supported materials: `PA12`, `PA12 S`, `316L Stainless`, and `Ti-6Al-4V Titanium`. In two or three prompts the skill produces:
 
