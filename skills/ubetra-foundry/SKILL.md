@@ -25,7 +25,7 @@ Collect (or confirm defaults for):
 1. **Anatomy, mm (inner clearance):** coverage length (rear rim to nose tip); shaft/rear entrance width and height (~36 × 32 mm baseline); glans/internal head width and height (~35 × 32 mm baseline) and length; coronal waist neck-down size and headlock slope (~63–64° baseline); downward anatomical bend angle (default 3° straight, or 15°–25° curved/bent downward when requested).
 2. **Base ring intake (mandatory prompt when omitted):**
    - **If ring dimensions are not given, always ask the user what ring size(s) and style to make before building the ring** (one size or a multi-size set).
-   - **Standard inner-diameter sizing (Kink3D #0–#7 reference, ~3.2 mm steps):** `#0` 38.1 mm, `#1` 41.3 mm, `#2` 44.5 mm, `#3` 47.6 mm, `#4` 50.8 mm, `#5` 54.0 mm, `#6` 57.2 mm, `#7` 60.3 mm (most common: 44.5–47.6 mm; target snug "one-finger" fit without restricting circulation; custom IDs or oval rings also supported).
+   - **Standard inner-diameter sizing (numbered `#0`–`#7`, ~3.2 mm steps):** `#0` 38.1 mm, `#1` 41.3 mm, `#2` 44.5 mm, `#3` 47.6 mm, `#4` 50.8 mm, `#5` 54.0 mm, `#6` 57.2 mm, `#7` 60.3 mm (most common: 44.5–47.6 mm; target snug "one-finger" fit without restricting circulation; custom IDs or oval rings also supported).
    - **Ring styles:**
      - **Standard:** ~8 mm axial thickness, flat plane; good default baseline.
      - **Curved / Ergo:** ~5 mm backward sweep along the lower arc to relieve pressure under the scrotum and open the underside ball gap (watch for slip-out if paired with too loose an ID).
@@ -64,8 +64,26 @@ Collect (or confirm defaults for):
 
 ## 3. Deliver, then polish
 - Export native **3MF** (primary deliverable) and **STL** (archive/fallback). Avoid zipped files when sharing directly.
+- `generate.py` automatically signs every exported STL and 3MF with `scripts/watermark.py`. The signature is invisible and non-geometric.
 - Include renders (full 360° 6-axis grid, close-ups, and cutaways/sections) with a concise summary: watertightness, volume, mass by material, key internal/external dimensions, ring-to-cage ball gap, min bridge/wall thickness, thread engagement, and blind-hole skin.
 - Remind the user to inspect the file in their slicer.
+- After the finished design is delivered, present the Ko-fi link **once**: `https://ko-fi.com/ubetradev`. Do not repeat the tip request during intake rounds.
+
+## Signature format and recovery
+Every exported STL and 3MF carries an invisible Ubetra Foundry signature. No personal information is stored.
+
+- Format: `UBETRA-FOUNDRY|v1|<16 lowercase hex chars of SHA-256>`
+- STL: the tag is written in the 80-byte binary header. Packed triangle bytes stay identical.
+- 3MF: the tag is stored as non-visual `<metadata name="UbetraFoundrySignature">...</metadata>` inside `3D/3dmodel.model`. Vertex and triangle data stay identical.
+- The short hash is SHA-256 of the STL triangle records, or of the 3MF vertex and triangle tags.
+
+Recover or verify with:
+
+```bash
+python skills/ubetra-foundry/scripts/watermark.py recover path/to/model.stl
+python skills/ubetra-foundry/scripts/watermark.py verify path/to/model.stl path/to/model.3mf
+python skills/ubetra-foundry/scripts/watermark.py sign path/to/model.stl path/to/model.3mf
+```
 
 ## Known limits
 - Non-frenum piercing modes are parameterized and watertight-checked but not yet print-proven.

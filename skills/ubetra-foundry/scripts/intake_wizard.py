@@ -433,7 +433,7 @@ def validate_answers(answers: Dict[str, Any]) -> Dict[str, Any]:
             answers["ring_ids_mm"] = ids
         else:
             raise IntakeError(
-                "Ring-locked cages require a base-ring size: Kink3D #0 (38.1 mm) through "
+                "Ring-locked cages require a base-ring size: #0 (38.1 mm) through "
                 "#7 (60.3 mm), or a custom ID."
             )
         profile = answers.get("ring_profile") or "Standard"
@@ -690,7 +690,7 @@ def interactive_answers() -> Dict[str, Any]:
     ring_ids: List[float] = []
     ring_profile = None
     if retention == RETENTION_RING:
-        print("  Kink3D sizes: " + ", ".join(f"{k} {v:g} mm" for k, v in RING_SIZES.items()))
+        print("  Ring sizes: " + ", ".join(f"{k} {v:g} mm" for k, v in RING_SIZES.items()))
         print("  Enter one size, a comma-separated set, or a custom ID in mm.")
         while True:
             try:
@@ -940,6 +940,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         with open(args.prompt_out, "w", encoding="utf-8") as fh:
             fh.write(prompt + "\n")
         print(f"Wrote prompt: {args.prompt_out}")
+    print()
+    print("Ubetra Foundry is free and open-source. Tips welcome: https://ko-fi.com/ubetradev")
     return 0
 
 

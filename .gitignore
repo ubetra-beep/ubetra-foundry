@@ -20,6 +20,11 @@ build/
 !examples/**/*.stl
 !examples/**/*.3mf
 
+# Showcase media stays tracked
+!media/*.mp4
+!media/*.webp
+!media/*.png
+
 # Tooling / OS
 .pytest_cache/
 .mypy_cache/

@@ -4,16 +4,20 @@ Companion hardware-design skill and process to **UBETRA**, tested with Grok Bot.
 
 > Private early-access share for invited reviewers.
 
+Ubetra Foundry is free and open-source. If you find this useful, tips are welcome:
+
+**[Buy me a coffee on Ko-fi](https://ko-fi.com/ubetradev)**
+
 ## Showcase
 
-<!-- VIDEO_PLACEHOLDER: drag-and-drop celtic_v2_robot_traced_v2.mp4 here in GitHub's README editor for inline HD playback -->
+[![Robotic-welding mirror-polished titanium cage showcase](media/celtic_v2_robot_traced_v2.webp)](media/celtic_v2_robot_traced_v2.mp4)
 
-[Robotic-welding mirror-polished titanium cinematic (`media/celtic_v2_robot_traced_v2.mp4`)](media/celtic_v2_robot_traced_v2.mp4)
+*Robotic wire-extrusion and welding showcase of the ringed Celtic titanium cage — [open full 24 fps MP4 (`media/celtic_v2_robot_traced_v2.mp4`)](media/celtic_v2_robot_traced_v2.mp4).*
 
 Ubetra Foundry turns a short anatomy brief into print-ready cage geometry. Agents follow [`docs/AGENT_INTAKE_SCRIPT.md`](docs/AGENT_INTAKE_SCRIPT.md) (or `skills/ubetra-foundry/scripts/intake_wizard.py`) so a first watertight build can start from a few prompts. Currently supported materials: `PA12`, `PA12 S`, `316L Stainless`, and `Ti-6Al-4V Titanium`. In two or three prompts the skill produces:
 
 - Watertight 3MF/STL parametric cages in solid, titanium filigree, or ornate Celtic wireframe
-- Ergonomic pressure-point-free base rings (Kink3D #0–#7 round, Curved/Ergo, XD, or Oval/Anatomical), with a longer dorsal wall on downward-angled cages for an anti-pinch ball gap
+- Ergonomic pressure-point-free base rings (numbered sizes `#0`–`#7` with inner diameters `38.1 mm`–`60.3 mm`, round, Curved/Ergo, XD, or Oval/Anatomical), with a longer dorsal wall on downward-angled cages for an anti-pinch ball gap
 - A proven frenum-piercing lock, or a two-screw M4 security top lock with at least 4 mm straight thread engagement and at least 1.2 mm blind ceiling skin
 - Automated 360° 6-axis sharp-edge and dihedral-angle QA before export
 - Optional removable post-install modular addons, such as a two-piece bolted spiked clamshell with zero internal contact during installation
@@ -21,6 +25,34 @@ Ubetra Foundry turns a short anatomy brief into print-ready cage geometry. Agent
 The bundled generator is an analytic signed-distance-field pipeline. Draft meshes use 0.4 mm voxels; final meshes use 0.22 mm voxels. Each run writes a new versioned folder, a QA report, and multi-angle renders.
 
 ## Quick Start (3 Prompts)
+
+## How to point Grok Bot at this repo
+
+Grok Bot is the primary way to use this repository. Cursor remains available as a local-agent path (see the install table below).
+
+1. **Get access.** This repo is private. The owner invites you as a GitHub collaborator, and you accept that invitation.
+2. **Open a chat with Grok Bot** and paste `https://github.com/ubetra-beep/ubetra-foundry`.
+3. **Send this copy-paste setup prompt:**
+
+   > Use the Ubetra Foundry skill in https://github.com/ubetra-beep/ubetra-foundry. Read README.md, then load skills/ubetra-foundry/SKILL.md and follow docs/AGENT_INTAKE_SCRIPT.md. Save that skill so you can use it again, and keep the bundled generator scripts from skills/ubetra-foundry/scripts/ available. Do not change this repository.
+
+4. **If Grok Bot asks to connect GitHub or grant access to the repo,** accept using the GitHub account that has collaborator access.
+5. **Confirm** that Grok Bot loaded `skills/ubetra-foundry/SKILL.md` and will follow `docs/AGENT_INTAKE_SCRIPT.md`.
+6. **Start a design** by answering the 3-round intake, or paste the starter prompt from [`examples/celtic-ringed-cage/README.md`](examples/celtic-ringed-cage/README.md):
+
+   ```
+   Use ubetra-foundry to design an ornate Celtic wireframe cage with a 20° downward bend, a 47.6 mm oval ball-trap ring, and a two-screw M4 security top lock (4 mm+ thread contact) for Ti-6Al-4V:
+   - Coverage length: 68 mm top / 60 mm bottom
+   - Rear shaft entrance: 36 × 32 mm
+   - Coronal neck-down: 29 × 26 mm (63° headlock)
+   - Internal head: 35 × 32 mm
+   ```
+
+7. **Answer the intake rounds:** material limited to `PA12`, `PA12 S`, `316L Stainless`, `Ti-6Al-4V Titanium`; style; hardware; measurements; ring size.
+8. **Review draft renders,** request any revisions, and inspect the exported 3MF/STL in a slicer before printing.
+9. **Future chats:** mention the saved skill with `/` or `@`, or paste the repo URL again.
+
+If Grok Bot says it cannot find the repository, the GitHub account connected to Grok Bot does not have collaborator access to this private repo.
 
 ### 1. Install the skill
 
@@ -103,6 +135,7 @@ Inspect every exported file in your slicer before print.
 ```
 README.md
 LICENSE
+.github/FUNDING.yml
 docs/PROCESS.md
 docs/EXAMPLE_PROMPTS.md
 docs/AGENT_INTAKE_SCRIPT.md
@@ -111,9 +144,12 @@ skills/ubetra-foundry/SKILL.md
 skills/ubetra-foundry/references/README.md
 skills/ubetra-foundry/scripts/
 skills/ubetra-foundry/scripts/intake_wizard.py
-media/                  # showcase MP4 and PNG renders
+skills/ubetra-foundry/scripts/watermark.py
+media/                  # showcase MP4, looping WebP preview, and PNG renders
 ```
 
 ## License
 
 This repository is licensed under the GNU General Public License v3.0. See [`LICENSE`](LICENSE).
+
+Tips welcome: **[ko-fi.com/ubetradev](https://ko-fi.com/ubetradev)**

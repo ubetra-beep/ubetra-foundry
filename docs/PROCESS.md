@@ -20,7 +20,7 @@ Collect only the core measurements. The skill fills ergonomic defaults.
 
 If ring size or style is omitted, ask before building the ring. One size or a multi-size set is valid.
 
-Kink3D #0–#7 inner diameters: 38.1, 41.3, 44.5, 47.6, 50.8, 54.0, 57.2, 60.3 mm. Common range is 44.5–47.6 mm. Target a snug one-finger fit that does not restrict circulation. Custom IDs and oval rings are supported.
+Numbered ring sizes `#0`–`#7` with inner diameters 38.1, 41.3, 44.5, 47.6, 50.8, 54.0, 57.2, 60.3 mm. Common range is 44.5–47.6 mm. Target a snug one-finger fit that does not restrict circulation. Custom IDs and oval rings are supported.
 
 Ring styles: Standard, Curved/Ergo, XD/Tight-gap, Oval/Anatomical.
 
@@ -57,6 +57,13 @@ Keep compute low by proving shape before the fine mesh.
 
 Deliver native 3MF as the primary file and STL as archive/fallback. Include the 6-axis grid, close-ups, cutaways, and a short measurement summary.
 
+Every exported STL and 3MF is signed automatically by `skills/ubetra-foundry/scripts/watermark.py`. The signature is invisible and non-geometric: `UBETRA-FOUNDRY|v1|<16 lowercase hex chars of SHA-256>`. STL files store the tag in the 80-byte binary header; 3MF files store `<metadata name="UbetraFoundrySignature">...</metadata>` inside `3D/3dmodel.model`. Recover or verify with:
+
+```bash
+python skills/ubetra-foundry/scripts/watermark.py recover path/to/model.stl
+python skills/ubetra-foundry/scripts/watermark.py verify path/to/model.stl path/to/model.3mf
+```
+
 ## Step 3: Markup-driven iteration
 
 1. Open a render (grid, close-up, or cutaway).
@@ -87,3 +94,5 @@ Specify protrusion depths, minimum tip diameter (at least 1 mm), fastener size, 
 4. Optional: import the finished STL meshes into Blender and render with Cycles for a studio still or a robotic wire-welding animation.
 
 Remind the user to inspect the file in their slicer before sending it to print.
+
+After the finished design is delivered, present the Ko-fi link once: `https://ko-fi.com/ubetradev`.
