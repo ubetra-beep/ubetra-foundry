@@ -1,6 +1,6 @@
 # Example prompts
 
-Copy-paste templates for Ubetra Foundry. The skill enforces ergonomic defaults, keep-out zones, thread engagement, blind-hole skin, and 360° QA. Leave those rules out of the prompt. Collect missing measurements with [`AGENT_INTAKE_SCRIPT.md`](AGENT_INTAKE_SCRIPT.md). The ringed Celtic meshes for Prompt 1 live in [`examples/celtic-ringed-cage/`](../examples/celtic-ringed-cage/). Supported materials: `PA12`, `PA12 S`, `316L Stainless`, `Ti-6Al-4V Titanium`.
+Copy-paste templates for Ubetra Foundry. The skill enforces ergonomic defaults, keep-out zones, thread engagement, blind-hole skin, and 360° QA. Leave those rules out of the prompt. Collect missing measurements with [`AGENT_INTAKE_SCRIPT.md`](AGENT_INTAKE_SCRIPT.md). Load [`skills/ubetra-commercial-readiness/SKILL.md`](../skills/ubetra-commercial-readiness/SKILL.md) at intake and before export. Designs come from a functional brief, own-body photos, and measurements — not from copying a commercial product. The ringed Celtic meshes for Prompt 1 live in [`examples/celtic-ringed-cage/`](../examples/celtic-ringed-cage/). Supported materials: `PA12`, `PA12 S`, `316L Stainless`, `Ti-6Al-4V Titanium`.
 
 ## Prompt 1 (New Custom Cage + Ring)
 
@@ -35,7 +35,15 @@ Add a removable two-piece bolted spiked clamshell around the finished cage. Inst
 
 Replace the bracketed protrusion depth with the requested value.
 
-## Prompt 4 (Studio Showcase Render)
+## Prompt 4 (Commercial-readiness check)
+
+```
+Run ubetra-commercial-readiness on the current brief, references, and mesh. Report COMMERCIALLY_SAFE, NEEDS_ADJUSTMENTS, or NOT_PRODUCT_READY. List each flagged element, why it is an IP or commercial risk, and the concrete clean-room adjustment. Do not export unless the provenance checklist passes.
+```
+
+If the user asks to clone a commercial product from photos or a non-free 3D file, do not run Prompt 1. Emit `NOT_PRODUCT_READY` and ask for the functional need, own-body photos, and measurements.
+
+## Prompt 5 (Studio Showcase Render)
 
 ```
 From the finished STL meshes, generate a mirror-polished titanium studio render in Blender Cycles. Use a dark studio backdrop, a three-quarter hero camera, and a second 6-axis contact sheet. If a motion pass is requested, also produce a robotic wire-welding animation of the same cage.

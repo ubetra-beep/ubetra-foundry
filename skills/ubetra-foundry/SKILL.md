@@ -8,8 +8,10 @@ description: Use when designing a new custom 3D-printable chastity cage (solid, 
 
 The generator scripts are bundled with this skill under `scripts/` (copy to a fresh working folder per project). Python environment requires: `numpy`, `scipy`, `scikit-image`, `trimesh`, `manifold3d`, `vtk`, `Pillow`, `matplotlib`.
 
+Load [`skills/ubetra-commercial-readiness/SKILL.md`](../ubetra-commercial-readiness/SKILL.md) at intake and again before export. Designs must come from a functional brief, pictures of the user's own body parts, and measurements. Do not replicate commercial products or remix non-free 3D files.
+
 ## 0. Structured intake
-Follow [`docs/AGENT_INTAKE_SCRIPT.md`](../../docs/AGENT_INTAKE_SCRIPT.md) in three short rounds (material/style/retention, measurements/ring, hardware/openings). Do not dump a long questionnaire. The CLI form is:
+Run the commercial-readiness gate first. If status is `NOT_PRODUCT_READY`, stop and redirect to clean-room inputs. Then follow [`docs/AGENT_INTAKE_SCRIPT.md`](../../docs/AGENT_INTAKE_SCRIPT.md) in three short rounds (material/style/retention, measurements/ring, hardware/openings). Do not dump a long questionnaire. The CLI form is:
 
 ```bash
 python3 skills/ubetra-foundry/scripts/intake_wizard.py --out spec.json
@@ -63,6 +65,7 @@ Collect (or confirm defaults for):
    - Also inspect the longitudinal cutaway and 2D strut/hardware cross-section plots before reporting.
 
 ## 3. Deliver, then polish
+- Before export, re-run [`skills/ubetra-commercial-readiness/SKILL.md`](../ubetra-commercial-readiness/SKILL.md) and emit the commercial-readiness status. Sign off only on `COMMERCIALLY_SAFE`.
 - Export native **3MF** (primary deliverable) and **STL** (archive/fallback). Avoid zipped files when sharing directly.
 - `generate.py` automatically signs every exported STL and 3MF with `scripts/watermark.py`. The signature is invisible and non-geometric.
 - Include renders (full 360° 6-axis grid, close-ups, and cutaways/sections) with a concise summary: watertightness, volume, mass by material, key internal/external dimensions, ring-to-cage ball gap, min bridge/wall thickness, thread engagement, and blind-hole skin.

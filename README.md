@@ -14,7 +14,7 @@ Ubetra Foundry is free and open-source. If you find this useful, tips are welcom
 
 *Robotic wire-extrusion and welding showcase of the ringed Celtic titanium cage — 19.5 s at 24 fps with smooth robot pacing and a continuous ~470° cinematic fly-around orbit. [Open full 24 fps MP4 (`media/celtic_v2_robot_traced_v3.mp4`)](media/celtic_v2_robot_traced_v3.mp4).*
 
-Ubetra Foundry turns a short anatomy brief into print-ready cage geometry. Agents follow [`docs/AGENT_INTAKE_SCRIPT.md`](docs/AGENT_INTAKE_SCRIPT.md) (or `skills/ubetra-foundry/scripts/intake_wizard.py`) so a first watertight build can start from a few prompts. Currently supported materials: `PA12`, `PA12 S`, `316L Stainless`, and `Ti-6Al-4V Titanium`. In two or three prompts the skill produces:
+Ubetra Foundry turns a short anatomy brief into print-ready cage geometry. Agents follow [`docs/AGENT_INTAKE_SCRIPT.md`](docs/AGENT_INTAKE_SCRIPT.md) (or `skills/ubetra-foundry/scripts/intake_wizard.py`) so a first watertight build can start from a few prompts. Designs are built from a functional brief, pictures of the user's own body parts, and measurements. [`skills/ubetra-commercial-readiness/SKILL.md`](skills/ubetra-commercial-readiness/SKILL.md) checks at intake and before export whether the output is commercially safe or not product-ready because of third-party IP risk. Currently supported materials: `PA12`, `PA12 S`, `316L Stainless`, and `Ti-6Al-4V Titanium`. In two or three prompts the skill produces:
 
 - Watertight 3MF/STL parametric cages in solid, titanium filigree, or ornate Celtic wireframe
 - Ergonomic pressure-point-free base rings (numbered sizes `#0`–`#7` with inner diameters `38.1 mm`–`60.3 mm`, round, Curved/Ergo, XD, or Oval/Anatomical), with a longer dorsal wall on downward-angled cages for an anti-pinch ball gap
@@ -34,10 +34,10 @@ Grok Bot is the primary way to use this repository. Cursor remains available as 
 2. **Open a chat with Grok Bot** and paste `https://github.com/ubetra-beep/ubetra-foundry`.
 3. **Send this copy-paste setup prompt:**
 
-   > Use the Ubetra Foundry skill in https://github.com/ubetra-beep/ubetra-foundry. Read README.md, then load skills/ubetra-foundry/SKILL.md and follow docs/AGENT_INTAKE_SCRIPT.md. Save that skill so you can use it again, and keep the bundled generator scripts from skills/ubetra-foundry/scripts/ available. Do not change this repository.
+   > Use the Ubetra Foundry skills in https://github.com/ubetra-beep/ubetra-foundry. Read README.md, then load skills/ubetra-foundry/SKILL.md and skills/ubetra-commercial-readiness/SKILL.md, and follow docs/AGENT_INTAKE_SCRIPT.md. Save those skills so you can use them again, and keep the bundled generator scripts from skills/ubetra-foundry/scripts/ available. Do not change this repository.
 
 4. **If Grok Bot asks to connect GitHub or grant access to the repo,** accept using the GitHub account that has collaborator access.
-5. **Confirm** that Grok Bot loaded `skills/ubetra-foundry/SKILL.md` and will follow `docs/AGENT_INTAKE_SCRIPT.md`.
+5. **Confirm** that Grok Bot loaded `skills/ubetra-foundry/SKILL.md` and `skills/ubetra-commercial-readiness/SKILL.md`, and will follow `docs/AGENT_INTAKE_SCRIPT.md`.
 6. **Start a design** by answering the 3-round intake, or paste the starter prompt from [`examples/celtic-ringed-cage/README.md`](examples/celtic-ringed-cage/README.md):
 
    ```
@@ -48,7 +48,7 @@ Grok Bot is the primary way to use this repository. Cursor remains available as 
    - Internal head: 35 × 32 mm
    ```
 
-7. **Answer the intake rounds:** material limited to `PA12`, `PA12 S`, `316L Stainless`, `Ti-6Al-4V Titanium`; style; hardware; measurements; ring size.
+7. **Answer the provenance gate, then the intake rounds:** functional need; own-body photos; measurements; material limited to `PA12`, `PA12 S`, `316L Stainless`, `Ti-6Al-4V Titanium`; style; hardware; ring size.
 8. **Review draft renders,** request any revisions, and inspect the exported 3MF/STL in a slicer before printing.
 9. **Future chats:** mention the saved skill with `/` or `@`, or paste the repo URL again.
 
@@ -56,15 +56,15 @@ If Grok Bot says it cannot find the repository, the GitHub account connected to 
 
 ### 1. Install the skill
 
-Copy `skills/ubetra-foundry/` into the skills directory used by your agent:
+Copy `skills/ubetra-foundry/` and `skills/ubetra-commercial-readiness/` into the skills directory used by your agent:
 
 | Environment | Typical location |
 | :--- | :--- |
 | Grok Bot | The bot or project skills folder that Grok Bot loads for this workspace |
-| Cursor | `.cursor/skills/ubetra-foundry/` in the project, or the user skills directory |
+| Cursor | `.cursor/skills/ubetra-foundry/` and `.cursor/skills/ubetra-commercial-readiness/` in the project, or the user skills directory |
 | Other agent frameworks | Any skills root the runtime scans for `SKILL.md` with YAML front matter |
 
-The skill name is `ubetra-foundry` (alias `parametric-chastity-cage`). After install, the agent should load `skills/ubetra-foundry/SKILL.md`, follow [`docs/AGENT_INTAKE_SCRIPT.md`](docs/AGENT_INTAKE_SCRIPT.md), and run the bundled scripts under `skills/ubetra-foundry/scripts/`.
+The design skill name is `ubetra-foundry` (alias `parametric-chastity-cage`). The commercial-readiness skill name is `ubetra-commercial-readiness`. After install, the agent should load both `SKILL.md` files, follow [`docs/AGENT_INTAKE_SCRIPT.md`](docs/AGENT_INTAKE_SCRIPT.md), and run the bundled scripts under `skills/ubetra-foundry/scripts/`. Skill index: [`skills/README.md`](skills/README.md).
 
 Copy the scripts into a fresh working folder for each project. Write outputs to a new versioned directory; do not overwrite an earlier version.
 
@@ -122,11 +122,11 @@ Follow with a markup revision if needed, then an optional studio render. The ski
 
 The end-to-end process is in [`docs/PROCESS.md`](docs/PROCESS.md). Intake questions are scripted in [`docs/AGENT_INTAKE_SCRIPT.md`](docs/AGENT_INTAKE_SCRIPT.md):
 
-1. Anatomy and ring intake
+1. Commercial-readiness gate, then anatomy and ring intake
 2. Fast draft pass, automated QA, then the final mesh
 3. Markup-driven iteration
 4. Optional modular addons
-5. Slicer check, print weights, and optional Blender Cycles studio renders
+5. Commercial-readiness re-check, slicer check, print weights, and optional Blender Cycles studio renders
 
 Inspect every exported file in your slicer before print.
 
@@ -140,11 +140,14 @@ docs/PROCESS.md
 docs/EXAMPLE_PROMPTS.md
 docs/AGENT_INTAKE_SCRIPT.md
 examples/celtic-ringed-cage/   # ringed Celtic STLs, measurements, test prompt
+skills/README.md
 skills/ubetra-foundry/SKILL.md
 skills/ubetra-foundry/references/README.md
 skills/ubetra-foundry/scripts/
 skills/ubetra-foundry/scripts/intake_wizard.py
 skills/ubetra-foundry/scripts/watermark.py
+skills/ubetra-commercial-readiness/SKILL.md
+skills/ubetra-commercial-readiness/references/CHECKLIST.md
 media/                  # showcase MP4, looping WebP preview, and PNG renders
 ```
 

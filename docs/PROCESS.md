@@ -4,6 +4,20 @@ End-to-end engineering workflow for a custom cage. The skill enforces ergonomic 
 
 Write every run to a new versioned folder. Do not overwrite an earlier version. Avoid folder names `dist`, `build`, `out`, `coverage`, and `target`.
 
+## Step 0: Commercial-readiness gate
+
+Load [`skills/ubetra-commercial-readiness/SKILL.md`](../skills/ubetra-commercial-readiness/SKILL.md) before intake and again before export.
+
+Build the device from:
+
+1. A functional explanation of what is needed (ergonomics, goals, constraints).
+2. Pictures of the user's own body parts, for anatomical fit reference.
+3. Actual measurements the device will be fitted to.
+
+Do not use this workflow to steal or copy other people's designs. Stop and emit `NOT_PRODUCT_READY` when the user asks to replicate a commercial product from photos, listings, or brand/model names, or when imported STL/STEP/OBJ/3MF/SCAD/CAD files are non-commercial, All Rights Reserved, or of unknown provenance.
+
+The agent must emit `COMMERCIALLY_SAFE`, `NEEDS_ADJUSTMENTS`, or `NOT_PRODUCT_READY`, list each flagged element, and give concrete clean-room adjustments. Sign off only after the checklist in that skill passes.
+
 ## Step 1: Anatomy and ring intake
 
 Collect only the core measurements. The skill fills ergonomic defaults.
@@ -54,6 +68,7 @@ Keep compute low by proving shape before the fine mesh.
    ```
 
 5. Re-run QA and the full 360° 6-axis sharp-edge and dihedral-angle inspection before export.
+6. Re-run the commercial-readiness checklist. Export only when status is `COMMERCIALLY_SAFE`.
 
 Deliver native 3MF as the primary file and STL as archive/fallback. Include the 6-axis grid, close-ups, cutaways, and a short measurement summary.
 
@@ -84,7 +99,7 @@ Specify protrusion depths, minimum tip diameter (at least 1 mm), fastener size, 
 
 ## Step 5: Slicer, print, and studio renders
 
-1. Open the 3MF (or STL) in the slicer. Check orientation, supports, hole fidelity, and that mating faces still have 0.20–0.25 mm assembly clearance.
+1. Confirm commercial-readiness status is still `COMMERCIALLY_SAFE` after the last revision. Then open the 3MF (or STL) in the slicer. Check orientation, supports, hole fidelity, and that mating faces still have 0.20–0.25 mm assembly clearance.
 2. Record print weights from the QA report mass table:
    - Ti-6Al-4V Titanium at 4.43 g/cm³
    - 316L Stainless at 7.99 g/cm³
