@@ -196,6 +196,7 @@ RING_PROFILE_ALIASES = {
 }
 
 DEFAULT_DORSAL_EXTRA_MM = 8.0
+CLEAN_ROOM_PROVENANCE = "functional brief + own-body photos + measurements"
 
 PRESETS: Dict[str, Dict[str, Any]] = {
     "celtic-ringed": {
@@ -513,6 +514,7 @@ def build_spec(answers: Dict[str, Any]) -> Dict[str, Any]:
             "final_voxel_mm": 0.22,
             "qa": "360-degree 6-axis sharp-edge inspection before export",
         },
+        "provenance": provenance_record(answers.get("imported_files")),
     }
     if is_ring_locked(answers["retention"]):
         spec["ring"] = {
@@ -562,6 +564,12 @@ def format_prompt(spec: Dict[str, Any]) -> str:
         lines.append("- Optional addon: removable two-piece bolted spiked clamshell, post-install only")
     if bend["longer_dorsal_wall"]:
         lines.append("- Longer dorsal wall and angled rear entrance for the downward ring-locked hang")
+    imported = (spec.get("provenance") or {}).get("imported_files")
+    if imported:
+        lines.append(
+            "- Imported CAD attribution: "
+            f"{imported['author']}, {imported['license']}, {imported['source_url']}"
+        )
     return "\n".join(lines)
 
 
@@ -574,7 +582,7 @@ def format_confirmation(spec: Dict[str, Any]) -> str:
         "=== Ubetra Foundry confirmation ===",
         f"Name:            {spec['name']}",
         "Commercial:      run ubetra-commercial-readiness before export",
-        "Provenance:      functional brief + own-body photos + measurements",
+        f"Provenance:      {spec['provenance']['summary']}",
         f"Material:        {mat['name']} ({mat['process']}, {mat['density_g_cm3']} g/cm³)",
         f"Wall / polish:   {mat['wall_thickness_mm']:g} mm"
         + (" + mirror-polish filleting" if mat["mirror_polish"] else ""),
@@ -590,6 +598,13 @@ def format_confirmation(spec: Dict[str, Any]) -> str:
         f"({anat['headlock_angle_deg']:g}°)",
         f"Internal head:   {anat['internal_head_width']:g} × {anat['internal_head_height']:g} mm",
     ]
+    imported = spec["provenance"].get("imported_files")
+    if imported:
+        rows.append(
+            f"Imported files:  {imported['author']}  {imported['license']}  {imported['source_url']}"
+        )
+    else:
+        rows.append("Imported files:  none")
     if spec["ring"]:
         rows.append(
             f"Ring:            {', '.join(spec['ring']['sizes'])}  "
@@ -766,6 +781,27 @@ def require_import_provenance(
     }
 
 
+def provenance_record(imported_files: Optional[Dict[str, str]]) -> Dict[str, Any]:
+    imported = None
+    if imported_files:
+        imported = {
+            "author": imported_files["author"],
+            "source_url": imported_files["source_url"],
+            "license": imported_files["license"],
+        }
+    summary = CLEAN_ROOM_PROVENANCE
+    if imported:
+        summary = (
+            f"{CLEAN_ROOM_PROVENANCE} + imported CAD "
+            f"({imported['author']}, {imported['license']}, {imported['source_url']})"
+        )
+    return {
+        "summary": summary,
+        "clean_room": CLEAN_ROOM_PROVENANCE,
+        "imported_files": imported,
+    }
+
+
 def interactive_provenance_gate() -> Optional[Dict[str, str]]:
     print("Before Round 1 — provenance and commercial readiness")
     print("Build from a functional need, photos of your own anatomy, and measurements.")
@@ -809,7 +845,7 @@ def interactive_provenance_gate() -> Optional[Dict[str, str]]:
 
 def interactive_answers() -> Dict[str, Any]:
     print("Ubetra Foundry intake — provenance gate, then three short rounds.\n")
-    interactive_provenance_gate()
+    imported_files = interactive_provenance_gate()
     print("Round 1 — Material, Style & Retention")
     material = ask_choice(
         "Material (currently supported):",
@@ -920,6 +956,7 @@ def interactive_answers() -> Dict[str, Any]:
         "cat_eye_height_mm": 8.0,
         "removable_spiked_clamshell": spiked,
         "confirm_thread_prep": True,
+        "imported_files": imported_files,
     }
 
 
@@ -1093,11 +1130,15 @@ def main(argv: Optional[List[str]] = None) -> int:
         imported_flag = bool(
             args.imported_cad or args.import_author or args.import_source or args.import_license
         )
+        imported_files = None
         if imported_flag:
-            require_import_provenance(args.import_author, args.import_source, args.import_license)
+            imported_files = require_import_provenance(
+                args.import_author, args.import_source, args.import_license
+            )
         if args.non_interactive:
             answers = answers_from_cli(args)
             require_noninteractive_fields(answers)
+            answers["imported_files"] = imported_files
             print(
                 "Commercial readiness: confirm a clean-room brief "
                 "(functional need, own-body photos, measurements) and run "
@@ -1108,6 +1149,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 answers = answers_from_cli(args)
                 if not args.preset:
                     require_noninteractive_fields(answers)
+                answers["imported_files"] = imported_files
                 print(
                     "Commercial readiness: confirm a clean-room brief "
                     "(functional need, own-body photos, measurements) and run "
