@@ -1,7 +1,10 @@
 """Core SDF primitives, smooth booleans, and gradient-gated surface ops.
 
-Rounded union/intersection follow the public hg_sdf operators fOpUnionRound
-and fOpIntersectionRound (Mercury Demogroup), used here under the MIT license:
+Rounded union/intersection (`uround`, `iround`) follow the public hg_sdf
+operators fOpUnionRound and fOpIntersectionRound (Mercury Demogroup).
+Source: https://mercury.sexy/hg_sdf/hg_sdf.glsl
+Used under the MIT option of the MIT / CC BY-NC 4.0 dual license.
+Full MIT copyright and permission notice: THIRD_PARTY_NOTICES.md
 Copyright (c) 2011-2021 Mercury Demogroup. SPDX-License-Identifier: MIT.
 
 All distances are signed: negative inside solid/cavity, positive outside.
