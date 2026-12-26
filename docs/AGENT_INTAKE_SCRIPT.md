@@ -1,6 +1,30 @@
 # Agent intake script
 
-Copy-ready conversation for any agent using `ubetra-foundry`. Ask in **three short rounds**. Do not dump every question at once. After Round 3, print the confirmation block, then run the `--draft` (0.4 mm) build.
+Copy-ready conversation for any agent using `ubetra-foundry`. Load [`skills/ubetra-commercial-readiness/SKILL.md`](../skills/ubetra-commercial-readiness/SKILL.md) first. Ask the provenance gate, then **three short rounds**. Do not dump every question at once. After Round 3, print the confirmation block, then run the `--draft` (0.4 mm) build.
+
+## Provenance gate (before Round 1)
+
+Ubetra Foundry builds a custom device from:
+
+1. A functional explanation of what is needed (ergonomics, goals, constraints).
+2. Pictures of the user's own body parts, for anatomical fit reference.
+3. Actual measurements the device will be fitted to.
+
+Do not use this workflow to steal or copy other people's designs.
+
+Suggested wording:
+
+```
+This design is built from what you need, photos of your own anatomy, and measurements.
+I will not copy an existing commercial product or remix a non-free 3D file.
+- What should the device do, and what constraints matter?
+- Can you share photos of your own anatomy for fit, plus measurements in mm?
+- Are you asking me to replicate a commercial product, or to import an STL/STEP/OBJ/3MF/CAD file?
+```
+
+If the user uploads product photos, listings, or brand/model names and asks to clone them, emit `NOT_PRODUCT_READY` and stop. If they import a 3D file, require author, source, and a license that allows the intended commercial use. Unknown or non-commercial files are `NOT_PRODUCT_READY`. Then continue with Round 1 only when the brief is clean-room.
+
+---
 
 Supported materials, for now, are only:
 
@@ -140,6 +164,9 @@ Print this compact summary and wait for a yes before generating:
 
 ```
 === Ubetra Foundry confirmation ===
+Commercial:      [COMMERCIALLY_SAFE / NEEDS_ADJUSTMENTS / NOT_PRODUCT_READY]
+Provenance:      functional brief + own-body photos + measurements
+Imported files:  [none / verified license]
 Material:        [one of the four] ([density] g/cm³)
 Style:           [Solid / Filigree / Celtic]
 Retention:       [ring-lock / frenum / other]
@@ -161,7 +188,7 @@ Then:
 2. Build `--draft` at 0.4 mm voxels.
 3. Run watertight / single-body QA and the **360° 6-axis sharp-edge** inspection (`+X, -X, +Y, -Y, +Z, -Z` plus close-ups). Round unintended sharp crests, then re-check.
 4. After the draft is accepted, build `--final` at 0.22 mm voxels and repeat QA before export.
-5. Deliver 3MF (primary) and STL (archive). Remind the user to inspect the file in the slicer.
+5. Re-run the commercial-readiness checklist. Deliver 3MF (primary) and STL (archive) only when status is `COMMERCIALLY_SAFE`. Remind the user to inspect the file in the slicer.
 6. After the finished design is delivered, present the Ko-fi link **once**: `https://ko-fi.com/ubetradev`. Do not repeat the tip request during the intake rounds.
 
 CLI equivalent:

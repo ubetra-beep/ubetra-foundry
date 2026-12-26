@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Structured intake wizard for Ubetra Foundry cage specs.
 
-Walks a user or agent through the same three-round questions as
-docs/AGENT_INTAKE_SCRIPT.md, validates the four supported materials,
-auto-fills thread bores and densities, enforces the longer dorsal wall
-on downward-angled ring-locked cages, and writes a JSON spec plus a
+Walks a user or agent through the provenance gate and the same three-round
+questions as docs/AGENT_INTAKE_SCRIPT.md, validates the four supported
+materials, auto-fills thread bores and densities, enforces the longer dorsal
+wall on downward-angled ring-locked cages, and writes a JSON spec plus a
 copy-ready agent prompt.
 
 Zero third-party dependencies. Python 3.9+.
@@ -571,6 +571,8 @@ def format_confirmation(spec: Dict[str, Any]) -> str:
     rows = [
         "=== Ubetra Foundry confirmation ===",
         f"Name:            {spec['name']}",
+        "Commercial:      run ubetra-commercial-readiness before export",
+        "Provenance:      functional brief + own-body photos + measurements",
         f"Material:        {mat['name']} ({mat['process']}, {mat['density_g_cm3']} g/cm³)",
         f"Wall / polish:   {mat['wall_thickness_mm']:g} mm"
         + (" + mirror-polish filleting" if mat["mirror_polish"] else ""),
@@ -634,8 +636,64 @@ def ask_choice(prompt: str, allowed: Tuple[str, ...], aliases: Dict[str, str], d
             print(f"  {exc}")
 
 
+RESTRICTED_LICENSE_MARKERS = (
+    "unknown",
+    "unverified",
+    "all rights reserved",
+    "non-commercial",
+    "noncommercial",
+    "cc-by-nc",
+    "cc by-nc",
+    "cc by nc",
+    "personal use only",
+    "do not sell",
+    "no commercial",
+)
+
+
+def license_blocks_commercial_use(raw: str) -> bool:
+    key = _norm(raw)
+    if not key:
+        return True
+    return any(marker in key for marker in RESTRICTED_LICENSE_MARKERS)
+
+
+def interactive_provenance_gate() -> None:
+    print("Before Round 1 — provenance and commercial readiness")
+    print("Build from a functional need, photos of your own anatomy, and measurements.")
+    print("This workflow is not used to copy someone else's design.\n")
+    clone = parse_bool(
+        ask(
+            "Are you asking to replicate, clone, reverse-engineer, or closely imitate an existing commercial product?",
+            "no",
+        ),
+        "Product replication",
+    )
+    if clone:
+        raise IntakeError(
+            "NOT_PRODUCT_READY: this workflow does not replicate existing commercial products. "
+            "Describe the functional need, provide photos of your own anatomy, and give measurements."
+        )
+    imported = parse_bool(
+        ask(
+            "Are you importing any STL/STEP/OBJ/3MF/SCAD/CAD files from outside this project?",
+            "no",
+        ),
+        "Imported CAD",
+    )
+    if imported:
+        license_text = ask("License and source of those files (or 'unknown')", "unknown")
+        if license_blocks_commercial_use(license_text):
+            raise IntakeError(
+                "NOT_PRODUCT_READY: imported 3D files need a verified commercial-use license. "
+                "Unknown, non-commercial, or All Rights Reserved files cannot be used as a base."
+            )
+    print("Provenance gate passed. Continue with measurements and hardware.\n")
+
+
 def interactive_answers() -> Dict[str, Any]:
-    print("Ubetra Foundry intake — three short rounds.\n")
+    print("Ubetra Foundry intake — provenance gate, then three short rounds.\n")
+    interactive_provenance_gate()
     print("Round 1 — Material, Style & Retention")
     material = ask_choice(
         "Material (currently supported):",
@@ -908,11 +966,21 @@ def main(argv: Optional[List[str]] = None) -> int:
         if args.non_interactive:
             answers = answers_from_cli(args)
             require_noninteractive_fields(answers)
+            print(
+                "Commercial readiness: confirm a clean-room brief "
+                "(functional need, own-body photos, measurements) and run "
+                "skills/ubetra-commercial-readiness/SKILL.md before export."
+            )
         else:
             if args.preset or args.material:
                 answers = answers_from_cli(args)
                 if not args.preset:
                     require_noninteractive_fields(answers)
+                print(
+                    "Commercial readiness: confirm a clean-room brief "
+                    "(functional need, own-body photos, measurements) and run "
+                    "skills/ubetra-commercial-readiness/SKILL.md before export."
+                )
             else:
                 answers = interactive_answers()
         answers = validate_answers(answers)
