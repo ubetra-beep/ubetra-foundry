@@ -17,7 +17,7 @@ Ubetra Foundry is free and open-source. If you find this useful, tips are welcom
 Ubetra Foundry turns a short anatomy brief into print-ready cage geometry. Agents follow [`docs/AGENT_INTAKE_SCRIPT.md`](docs/AGENT_INTAKE_SCRIPT.md) (or `skills/ubetra-foundry/scripts/intake_wizard.py`) so a first watertight build can start from a few prompts. Designs are built from a functional brief, pictures of the user's own body parts, and measurements. [`skills/ubetra-commercial-readiness/SKILL.md`](skills/ubetra-commercial-readiness/SKILL.md) checks at intake and before export whether the output is commercially safe or not product-ready because of third-party IP risk. Currently supported materials: `PA12`, `PA12 S`, `316L Stainless`, and `Ti-6Al-4V Titanium`. In two or three prompts the skill produces:
 
 - Watertight 3MF/STL parametric cages in solid, titanium filigree, or ornate Celtic wireframe
-- Ergonomic pressure-point-free base rings (numbered sizes `#0`–`#7` with inner diameters `38.1 mm`–`60.3 mm`, round, Curved/Ergo, XD, or Oval/Anatomical), with a longer dorsal wall on downward-angled cages for an anti-pinch ball gap
+- Ergonomic pressure-point-free base rings (numbered sizes `#0`–`#7` with inner diameters `38.1 mm`–`60.3 mm`, round, Curved/Ergo, Thicker Ring, or Oval/Anatomical), with a longer dorsal wall on downward-angled cages for an anti-pinch ball gap
 - A proven frenum-piercing lock, or a two-screw M4 security top lock with at least 4 mm straight thread engagement and at least 1.2 mm blind ceiling skin
 - Automated 360° 6-axis sharp-edge and dihedral-angle QA before export
 - Optional removable post-install modular addons, such as a two-piece bolted spiked clamshell with zero internal contact during installation

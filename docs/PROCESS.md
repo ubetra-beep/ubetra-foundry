@@ -14,7 +14,7 @@ Build the device from:
 2. Pictures of the user's own body parts, for anatomical fit reference.
 3. Actual measurements the device will be fitted to.
 
-Do not use this workflow to steal or copy other people's designs. Stop and emit `NOT_PRODUCT_READY` when the user asks to replicate a commercial product from photos, listings, or brand/model names, or when imported STL/STEP/OBJ/3MF/SCAD/CAD files are non-commercial, All Rights Reserved, or of unknown provenance.
+Do not use this workflow to steal or copy other people's designs. Stop and emit `NOT_PRODUCT_READY` when the user asks to replicate a commercial product from photos, listings, or brand/model names, or when imported STL/STEP/OBJ/3MF/SCAD/CAD files lack author, source URL, or a license on the commercial-safe allowlist (`CC0`, `Public Domain`, `CC-BY`, `MIT`, `Apache-2.0`, `BSD`, `GPL-3.0`, or `Self-authored / Original`).
 
 The agent must emit `COMMERCIALLY_SAFE`, `NEEDS_ADJUSTMENTS`, or `NOT_PRODUCT_READY`, list each flagged element, and give concrete clean-room adjustments. Sign off only after the checklist in that skill passes.
 
@@ -36,7 +36,7 @@ If ring size or style is omitted, ask before building the ring. One size or a mu
 
 Numbered ring sizes `#0`–`#7` with inner diameters 38.1, 41.3, 44.5, 47.6, 50.8, 54.0, 57.2, 60.3 mm. Common range is 44.5–47.6 mm. Target a snug one-finger fit that does not restrict circulation. Custom IDs and oval rings are supported.
 
-Ring styles: Standard, Curved/Ergo, XD/Tight-gap, Oval/Anatomical.
+Ring styles: Standard, Curved/Ergo, Thicker Ring, Oval/Anatomical.
 
 **Retention**
 

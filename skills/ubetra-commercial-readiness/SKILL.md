@@ -43,7 +43,7 @@ Enforce this order. Do not start geometry from a commercial product photo, listi
 
 - Photos, screenshots, shop listings, unbox videos, or CAD of an existing commercial cage, ring, or lock, when the ask is to replicate, clone, "make this but cheaper," reverse-engineer, or match the look.
 - Brand names or model numbers used as a geometry spec ("make a [brand] clone," "same as this listing").
-- STL / STEP / OBJ / 3MF / SCAD / CAD files that are non-free, non-commercial, All Rights Reserved, of unknown provenance, or downloaded from Cults3D, Printables, Thingiverse, or similar without a verified commercial-use license.
+- STL / STEP / OBJ / 3MF / SCAD / CAD files that lack author, source URL, or a license on the commercial-safe allowlist (`CC0`, `Public Domain`, `CC-BY`, `MIT`, `Apache-2.0`, `BSD`, `GPL-3.0`, or `Self-authored / Original`), including files downloaded from mesh libraries with only a vague source such as "found online."
 - Tracing a competitor silhouette, logo, wordmark, packaging, or distinctive trade dress into the new mesh.
 
 If a forbidden input appears, do not measure it, loft it, or "improve" it into a near-copy. Ask for the clean-room inputs instead.
@@ -60,12 +60,13 @@ Also trigger when the brief is mostly "make it look like this" with a third-part
 
 ### B. Non-free or restricted 3D design files
 
-Trigger when the user imports, remixes, or derives from STL/STEP/OBJ/3MF/SCAD/CAD files that are:
+Trigger when the user imports, remixes, or derives from STL/STEP/OBJ/3MF/SCAD/CAD files unless **all three** provenance fields are present:
 
-- Non-commercial (CC-BY-NC, CC-BY-NC-SA, CC-BY-NC-ND, "personal use only," Cults3D / Printables / Thingiverse NC or "do not sell" terms).
-- All Rights Reserved, copyrighted with no reuse grant, or sold as a paid mesh with no commercial remix license.
-- Unknown or unverified provenance (no author, no license, ripped from a listing, "found online").
-- GPL/copyleft **mesh or CAD** whose terms the intended commercial product cannot meet. Treat unverified copyleft geometry as blocked until the license is confirmed and the intended use can comply.
+1. Author / creator name
+2. Source URL or provenance link
+3. A license that matches the commercial-safe allowlist: `CC0`, `Public Domain`, `CC-BY`, `MIT`, `Apache-2.0`, `BSD`, `GPL-3.0`, or `Self-authored / Original`
+
+Reject missing provenance and any non-allowlisted or ambiguous license, including `CC-BY-NC`, `CC-BY-NC-SA`, `CC-BY-NC-ND`, `CC-BY-SA`, `CC-BY-ND`, "personal use only," "do not sell," All Rights Reserved, `unknown`, and vague answers such as "found on Thingiverse" or "found online." Those cases are `NOT_PRODUCT_READY`.
 
 Unknown provenance is restricted until proven otherwise. "It's on the internet" is not a license.
 
@@ -102,7 +103,7 @@ Trigger:         [intake / reference upload / pre-export]
 Clean-room brief: [yes/no] functional need
 Anatomy photos:  [own body / third-party product / none]
 Measurements:    [present / missing]
-Imported files:  [none / verified license / restricted or unknown]
+Imported files:  [none / author + source URL + allowlisted license / restricted or unknown]
 Flagged elements:
 - [element] — [why it creates IP or commercial risk]
 Adjustments:
@@ -135,8 +136,8 @@ Run this before signing off on a draft, revision, or final export. Every line mu
 [ ] Fit comes from the user's own measurements; own-body photos used only as anatomy reference
 [ ] No request to replicate, clone, reverse-engineer, or closely imitate a commercial product
 [ ] No third-party product photos, listings, or brand/model names used as geometry sources
-[ ] No imported STL/STEP/OBJ/3MF/SCAD/CAD with NC, All Rights Reserved, or unknown license
-[ ] Any imported file has author, source URL or path, and a license that allows the intended commercial use
+[ ] No imported STL/STEP/OBJ/3MF/SCAD/CAD with a missing, unknown, NC, All Rights Reserved, or otherwise non-allowlisted license
+[ ] Any imported file has author, source URL or provenance link, and a license on the commercial-safe allowlist (`CC0`, `Public Domain`, `CC-BY`, `MIT`, `Apache-2.0`, `BSD`, `GPL-3.0`, or `Self-authored / Original`)
 [ ] Mesh, spec, and renders contain no third-party logos, brand names, or wordmarks
 [ ] Silhouette, lattice, ring, and lock are original parametric work, not traced trade dress
 [ ] Distinctive commercial locking or mechanical features were not copied

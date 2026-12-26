@@ -13,9 +13,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from copy import deepcopy
 from typing import Any, Dict, List, Optional, Tuple
+from urllib.parse import urlparse
 
 MATERIALS = (
     "PA12",
@@ -175,7 +177,7 @@ RING_SIZES = {
 RING_PROFILES = (
     "Standard",
     "Curved / Ergo",
-    "XD / Tight-gap",
+    "Thicker Ring",
     "Oval / Anatomical",
 )
 
@@ -184,10 +186,10 @@ RING_PROFILE_ALIASES = {
     "curved": "Curved / Ergo",
     "ergo": "Curved / Ergo",
     "curved / ergo": "Curved / Ergo",
-    "xd": "XD / Tight-gap",
-    "tight-gap": "XD / Tight-gap",
-    "tight gap": "XD / Tight-gap",
-    "xd / tight-gap": "XD / Tight-gap",
+    "thicker": "Thicker Ring",
+    "thicker ring": "Thicker Ring",
+    "tight-gap": "Thicker Ring",
+    "tight gap": "Thicker Ring",
     "oval": "Oval / Anatomical",
     "anatomical": "Oval / Anatomical",
     "oval / anatomical": "Oval / Anatomical",
@@ -636,29 +638,135 @@ def ask_choice(prompt: str, allowed: Tuple[str, ...], aliases: Dict[str, str], d
             print(f"  {exc}")
 
 
-RESTRICTED_LICENSE_MARKERS = (
+COMMERCIAL_SAFE_LICENSES = (
+    "CC0",
+    "Public Domain",
+    "CC-BY",
+    "MIT",
+    "Apache-2.0",
+    "BSD",
+    "GPL-3.0",
+    "Self-authored / Original",
+)
+
+AMBIGUOUS_PROVENANCE_MARKERS = (
     "unknown",
     "unverified",
-    "all rights reserved",
-    "non-commercial",
-    "noncommercial",
-    "cc-by-nc",
-    "cc by-nc",
-    "cc by nc",
-    "personal use only",
-    "do not sell",
-    "no commercial",
+    "found on",
+    "found online",
+    "from the internet",
+    "n/a",
+    "none",
+    "tbd",
+    "not sure",
+    "no idea",
+)
+
+IMPORT_PROVENANCE_ERROR = (
+    "NOT_PRODUCT_READY: imported 3D files need an author / creator name, a source URL "
+    "or provenance link, and a license on the commercial-safe allowlist "
+    f"({', '.join(COMMERCIAL_SAFE_LICENSES)}). Missing provenance and non-allowlisted "
+    "or ambiguous licenses cannot be used as a base."
 )
 
 
-def license_blocks_commercial_use(raw: str) -> bool:
-    key = _norm(raw)
+def _license_key(raw: str) -> str:
+    key = _norm(raw).replace("_", "-")
+    key = key.replace("license", " ")
+    key = key.replace("licence", " ")
+    return " ".join(key.split())
+
+
+def resolve_commercial_license(raw: str) -> str:
+    key = _license_key(raw)
     if not key:
-        return True
-    return any(marker in key for marker in RESTRICTED_LICENSE_MARKERS)
+        raise IntakeError(IMPORT_PROVENANCE_ERROR)
+    if any(marker in key for marker in AMBIGUOUS_PROVENANCE_MARKERS):
+        raise IntakeError(IMPORT_PROVENANCE_ERROR)
+
+    aliases = {
+        "cc0": "CC0",
+        "cc-0": "CC0",
+        "cc 0": "CC0",
+        "cc0-1.0": "CC0",
+        "cc0 1.0": "CC0",
+        "public domain": "Public Domain",
+        "pd": "Public Domain",
+        "cc-by": "CC-BY",
+        "cc by": "CC-BY",
+        "creative commons attribution": "CC-BY",
+        "mit": "MIT",
+        "apache-2.0": "Apache-2.0",
+        "apache 2.0": "Apache-2.0",
+        "apache-2": "Apache-2.0",
+        "apache 2": "Apache-2.0",
+        "bsd": "BSD",
+        "bsd-2-clause": "BSD",
+        "bsd-3-clause": "BSD",
+        "bsd 2-clause": "BSD",
+        "bsd 3-clause": "BSD",
+        "gpl-3.0": "GPL-3.0",
+        "gpl 3.0": "GPL-3.0",
+        "gplv3": "GPL-3.0",
+        "gpl v3": "GPL-3.0",
+        "gpl-3": "GPL-3.0",
+        "gnu gpl 3.0": "GPL-3.0",
+        "gnu gplv3": "GPL-3.0",
+        "self-authored": "Self-authored / Original",
+        "self authored": "Self-authored / Original",
+        "original": "Self-authored / Original",
+        "self-authored / original": "Self-authored / Original",
+        "self authored / original": "Self-authored / Original",
+    }
+    if key in aliases:
+        return aliases[key]
+    if re.fullmatch(r"cc[- ]?0(?:[- ]?1\.0)?", key):
+        return "CC0"
+    if re.fullmatch(r"cc[- ]?by(?:[- ]?\d(?:\.\d)?)?", key):
+        return "CC-BY"
+    if re.fullmatch(r"apache(?:[- ]?license)?[- ]?2(?:\.0)?", key):
+        return "Apache-2.0"
+    if re.fullmatch(r"bsd(?:[- ]?[23](?:[- ]clause)?)?", key):
+        return "BSD"
+    if re.fullmatch(r"(?:gnu[- ]?)?gpl[- ]?v?3(?:\.0)?", key):
+        return "GPL-3.0"
+    raise IntakeError(IMPORT_PROVENANCE_ERROR)
 
 
-def interactive_provenance_gate() -> None:
+def require_import_author(raw: Optional[str]) -> str:
+    text = (raw or "").strip()
+    key = _norm(text)
+    if not text or key in {"unknown", "unverified", "n/a", "na", "none", "tbd"}:
+        raise IntakeError(IMPORT_PROVENANCE_ERROR)
+    if any(marker in key for marker in AMBIGUOUS_PROVENANCE_MARKERS):
+        raise IntakeError(IMPORT_PROVENANCE_ERROR)
+    return text
+
+
+def require_import_source(raw: Optional[str]) -> str:
+    text = (raw or "").strip()
+    key = _norm(text)
+    if not text or any(marker in key for marker in AMBIGUOUS_PROVENANCE_MARKERS):
+        raise IntakeError(IMPORT_PROVENANCE_ERROR)
+    parsed = urlparse(text)
+    if parsed.scheme in {"http", "https"} and parsed.netloc:
+        return text
+    raise IntakeError(IMPORT_PROVENANCE_ERROR)
+
+
+def require_import_provenance(
+    author: Optional[str],
+    source: Optional[str],
+    license_text: Optional[str],
+) -> Dict[str, str]:
+    return {
+        "author": require_import_author(author),
+        "source_url": require_import_source(source),
+        "license": resolve_commercial_license(license_text or ""),
+    }
+
+
+def interactive_provenance_gate() -> Optional[Dict[str, str]]:
     print("Before Round 1 — provenance and commercial readiness")
     print("Build from a functional need, photos of your own anatomy, and measurements.")
     print("This workflow is not used to copy someone else's design.\n")
@@ -681,14 +789,22 @@ def interactive_provenance_gate() -> None:
         ),
         "Imported CAD",
     )
+    provenance = None
     if imported:
-        license_text = ask("License and source of those files (or 'unknown')", "unknown")
-        if license_blocks_commercial_use(license_text):
-            raise IntakeError(
-                "NOT_PRODUCT_READY: imported 3D files need a verified commercial-use license. "
-                "Unknown, non-commercial, or All Rights Reserved files cannot be used as a base."
-            )
+        print(
+            "Imported files need author, source URL, and a commercial-safe license: "
+            + ", ".join(COMMERCIAL_SAFE_LICENSES)
+        )
+        author = require_import_author(ask("Author / creator name of those files"))
+        source = require_import_source(ask("Source URL / provenance link"))
+        license_text = resolve_commercial_license(ask("License"))
+        provenance = {
+            "author": author,
+            "source_url": source,
+            "license": license_text,
+        }
     print("Provenance gate passed. Continue with measurements and hardware.\n")
+    return provenance
 
 
 def interactive_answers() -> Dict[str, Any]:
@@ -918,7 +1034,18 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--head-width", type=float, help="Internal head width (mm).")
     parser.add_argument("--head-height", type=float, help="Internal head height (mm).")
     parser.add_argument("--ring-size", help="Ring size #0–#7, custom ID, or comma-separated set.")
-    parser.add_argument("--ring-profile", help="Standard, Curved / Ergo, XD / Tight-gap, Oval / Anatomical.")
+    parser.add_argument("--ring-profile", help="Standard, Curved / Ergo, Thicker Ring, Oval / Anatomical.")
+    parser.add_argument(
+        "--imported-cad",
+        action="store_true",
+        help="Imported or derived from an external STL/STEP/OBJ/3MF/SCAD/CAD file.",
+    )
+    parser.add_argument("--import-author", help="Author / creator name of imported 3D files.")
+    parser.add_argument("--import-source", help="Source URL / provenance link for imported 3D files.")
+    parser.add_argument(
+        "--import-license",
+        help="Allowlisted license: " + ", ".join(COMMERCIAL_SAFE_LICENSES) + ".",
+    )
     parser.add_argument("--tip-opening", type=float, help="Front underside tip opening (mm).")
     parser.add_argument("--cat-eye", action="store_true", help="Enable ~14 × 8 mm cat-eye drainage slot.")
     parser.add_argument(
@@ -963,6 +1090,11 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 0
 
     try:
+        imported_flag = bool(
+            args.imported_cad or args.import_author or args.import_source or args.import_license
+        )
+        if imported_flag:
+            require_import_provenance(args.import_author, args.import_source, args.import_license)
         if args.non_interactive:
             answers = answers_from_cli(args)
             require_noninteractive_fields(answers)
