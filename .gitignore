@@ -25,6 +25,10 @@ build/
 !media/*.webp
 !media/*.png
 
+# Optional barrel-lock CAD and preview stay tracked
+!hardware/**/*.step
+!hardware/**/*.png
+
 # Tooling / OS
 .pytest_cache/
 .mypy_cache/
