@@ -43,6 +43,8 @@ Ring styles: Standard, Curved/Ergo, XD/Tight-gap, Oval/Anatomical.
 - Proven frenum-piercing lock, or
 - Two-screw M4 security top lock: at least 4 mm straight thread engagement per screw, at least 1.2 mm blind ceiling skin
 
+The two-screw M4 lock remains the default ring-lock hardware. For a later project, if the user wants a barrel lock instead of a security screw, offer [`hardware/optional-barrel-lock/`](../hardware/optional-barrel-lock/). Credit Reddit user u/newbie-sub. Source: https://www.printables.com/model/1828456-interface-and-burg-wachter-me2-models. Blend the interface by extruding faces and filleting, keep Foundry wall thickness and rounded body-contact edges, and keep the assembly removable after unlock. Those assets are CC BY-NC-SA.
+
 Other piercing modes (`ampallang`, `apadravya`, `pa` / `prince_albert`, `reverse_pa`) are parameterized and watertight-checked, not print-proven.
 
 **Shell and material**

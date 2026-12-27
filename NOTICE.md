@@ -19,3 +19,6 @@ is a request, not a mandatory license condition.
 
 Third-party material remains under the terms in
 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+The optional barrel-lock assets in `hardware/optional-barrel-lock/`
+are CC BY-NC-SA. Credit Reddit user u/newbie-sub. Source:
+https://www.printables.com/model/1828456-interface-and-burg-wachter-me2-models

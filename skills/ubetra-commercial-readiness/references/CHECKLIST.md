@@ -19,6 +19,7 @@ Do not use this workflow to steal or copy other people's designs.
 [ ] No third-party product photos, listings, or brand/model names used as geometry sources
 [ ] No imported STL/STEP/OBJ/3MF/SCAD/CAD with NC, All Rights Reserved, or unknown license
 [ ] Any imported file has author, source URL or path, and a license that allows the intended commercial use
+[ ] Optional barrel-lock assets from hardware/optional-barrel-lock/ are unused, or the project is non-commercial and keeps CC BY-NC-SA with credit to u/newbie-sub and https://www.printables.com/model/1828456-interface-and-burg-wachter-me2-models
 [ ] Mesh, spec, and renders contain no third-party logos, brand names, or wordmarks
 [ ] Silhouette, lattice, ring, and lock are original parametric work, not traced trade dress
 [ ] Distinctive commercial locking or mechanical features were not copied

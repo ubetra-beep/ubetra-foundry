@@ -21,6 +21,7 @@ Ubetra Foundry turns a short anatomy brief into print-ready cage geometry. Agent
 - A proven frenum-piercing lock, or a two-screw M4 security top lock with at least 4 mm straight thread engagement and at least 1.2 mm blind ceiling skin
 - Automated 360° 6-axis sharp-edge and dihedral-angle QA before export
 - Optional removable post-install modular addons, such as a two-piece bolted spiked clamshell with zero internal contact during installation
+- Optional barrel-lock hardware for later projects, when a user wants a barrel lock instead of a security screw: [`hardware/optional-barrel-lock/`](hardware/optional-barrel-lock/). Credit Reddit user u/newbie-sub. Source: https://www.printables.com/model/1828456-interface-and-burg-wachter-me2-models. Those assets are CC BY-NC-SA.
 
 The bundled generator is an analytic signed-distance-field pipeline. Draft meshes use 0.4 mm voxels; final meshes use 0.22 mm voxels. Each run writes a new versioned folder, a QA report, and multi-angle renders.
 
@@ -141,6 +142,7 @@ docs/PROCESS.md
 docs/EXAMPLE_PROMPTS.md
 docs/AGENT_INTAKE_SCRIPT.md
 examples/celtic-ringed-cage/   # ringed Celtic STLs, measurements, test prompt
+hardware/optional-barrel-lock/ # optional ME/2 barrel-lock interface for later projects
 skills/README.md
 skills/ubetra-foundry/SKILL.md
 skills/ubetra-foundry/references/README.md
@@ -156,5 +158,6 @@ media/                  # showcase MP4, looping WebP preview, and PNG renders
 
 This repository is licensed under the GNU General Public License v3.0. See [`LICENSE`](LICENSE).
 Author attribution and the project notice are in [`NOTICE.md`](NOTICE.md).
+The optional barrel-lock STEP files and preview in [`hardware/optional-barrel-lock/`](hardware/optional-barrel-lock/) are a third-party exception: they remain CC BY-NC-SA. Credit Reddit user u/newbie-sub. Source: https://www.printables.com/model/1828456-interface-and-burg-wachter-me2-models. See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
 Tips welcome: **[ko-fi.com/ubetradev](https://ko-fi.com/ubetradev)**

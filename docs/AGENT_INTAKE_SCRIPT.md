@@ -75,6 +75,8 @@ Apply the matching rules without asking again unless the user objects:
 
 If the user picks Other Piercing, say plainly that those modes are parameterized and watertight-checked, not print-proven.
 
+Default ring-lock hardware is the two-screw M4 security top lock. For a **later** project, if the user wants a barrel lock instead of a security screw, offer the optional interface in [`hardware/optional-barrel-lock/`](../hardware/optional-barrel-lock/). Credit Reddit user u/newbie-sub. Source: https://www.printables.com/model/1828456-interface-and-burg-wachter-me2-models. Keep Foundry wall thickness, rounded body-contact edges, and a removable locked assembly. Those assets are CC BY-NC-SA.
+
 **4. Downward angle** — pick one:
 
 - `Straight ~3°`
@@ -134,6 +136,7 @@ Skip the ring lines when the lock is a piercing with no base ring.
 - Metal (`316L Stainless`, `Ti-6Al-4V Titanium`): direct M4×0.7 tap, Ø3.30 mm bore, at least 4.0 mm straight thread engagement, at least 1.2 mm blind ceiling skin
 - Plastic (`PA12`, `PA12 S`): Ø4.1 mm bore for an M4 E-Z LOK wire insert, at least 1.5×D engagement
 - Ring-lock hardware default: 2× M4×8 mm button-head pin-Torx security screws, recessed counterbores in the ring tab, 0.20–0.25 mm mating clearance
+- Optional later-project alternative: barrel lock instead of a security screw, using [`hardware/optional-barrel-lock/`](../hardware/optional-barrel-lock/). Credit Reddit user u/newbie-sub. Source: https://www.printables.com/model/1828456-interface-and-burg-wachter-me2-models. Ask only when the user wants that option. Keep Foundry wall thickness, rounded body-contact edges, and unlockable assembly. CC BY-NC-SA applies to those assets.
 
 **Openings**
 
@@ -154,6 +157,7 @@ Hardware and openings:
 - Front underside tip opening: 14 mm unless you want another width
 - Cat-eye drainage slot ~14 × 8 mm? yes/no
 - Removable post-install spiked clamshell? yes/no
+- Keep the default two-screw M4 security lock, unless this later project wants the optional barrel lock?
 ```
 
 ---
@@ -170,6 +174,7 @@ Imported files:  [none / verified license]
 Material:        [one of the four] ([density] g/cm³)
 Style:           [Solid / Filigree / Celtic]
 Retention:       [ring-lock / frenum / other]
+Lock hardware:   [two-screw M4 default / optional barrel lock]
 Bend:            [Straight ~3° / Curved N°]
 Coverage:        [top] mm top / [bottom] mm bottom
 Rear entrance:   [W] × [H] mm

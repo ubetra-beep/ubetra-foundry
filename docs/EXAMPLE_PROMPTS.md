@@ -35,6 +35,19 @@ Add a removable two-piece bolted spiked clamshell around the finished cage. Inst
 
 Replace the bracketed protrusion depth with the requested value.
 
+## Prompt 3b (Optional barrel lock, later projects)
+
+Use only when a later project asks for a barrel lock instead of a security screw. Leave Prompt 1 and the current ring/clamshell defaults unchanged.
+
+```
+For this later project, use the optional barrel lock instead of the default security screw.
+Follow hardware/optional-barrel-lock/README.md.
+Credit Reddit user u/newbie-sub.
+Source: https://www.printables.com/model/1828456-interface-and-burg-wachter-me2-models
+Keep Foundry wall thickness, rounded body-contact edges, and a removable locked assembly.
+Those STEP files are CC BY-NC-SA and stay under that license.
+```
+
 ## Prompt 4 (Commercial-readiness check)
 
 ```
