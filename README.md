@@ -135,6 +135,7 @@ Inspect every exported file in your slicer before print.
 ```
 README.md
 LICENSE
+NOTICE.md
 .github/FUNDING.yml
 docs/PROCESS.md
 docs/EXAMPLE_PROMPTS.md
@@ -154,5 +155,6 @@ media/                  # showcase MP4, looping WebP preview, and PNG renders
 ## License
 
 This repository is licensed under the GNU General Public License v3.0. See [`LICENSE`](LICENSE).
+Author attribution and the project notice are in [`NOTICE.md`](NOTICE.md).
 
 Tips welcome: **[ko-fi.com/ubetradev](https://ko-fi.com/ubetradev)**

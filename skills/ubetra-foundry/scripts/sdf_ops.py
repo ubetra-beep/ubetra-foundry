@@ -1,3 +1,5 @@
+# Ubetra Foundry. Copyright 2026 UBETRA.
+# Licensed under GPL-3.0. Additional terms under section 7(b): see NOTICE.md
 """Core SDF primitives, smooth booleans, and gradient-gated surface ops.
 
 Rounded union/intersection (`uround`, `iround`) follow the public hg_sdf

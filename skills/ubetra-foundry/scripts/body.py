@@ -1,3 +1,5 @@
+# Ubetra Foundry. Copyright 2026 UBETRA.
+# Licensed under GPL-3.0. Additional terms under section 7(b): see NOTICE.md
 """100% analytic parametric SDF generator for the chastity cage body.
 
 No baked meshes or external SDF caches are used. All dimensions are driven by
