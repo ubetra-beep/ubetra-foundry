@@ -1,3 +1,5 @@
+# Ubetra Foundry. Copyright 2026 UBETRA.
+# Licensed under GPL-3.0. Additional terms under section 7(b): see NOTICE.md
 """Parametric piercing hardware, smooth conforming entry boss, gradient-gated C2 outer swell,
 and SDF-filleted hole subtraction (v5.13 ops13 architecture generalized to arbitrary axes).
 

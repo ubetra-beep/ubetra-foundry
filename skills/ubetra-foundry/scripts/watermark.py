@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Ubetra Foundry. Copyright 2026 UBETRA.
+# Licensed under GPL-3.0. Additional terms under section 7(b): see NOTICE.md
 """Invisible, recoverable Ubetra Foundry signature for STL and 3MF exports.
 
 The signature is non-geometric: triangle coordinates stay unchanged. STL files

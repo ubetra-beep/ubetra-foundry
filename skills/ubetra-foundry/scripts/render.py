@@ -1,3 +1,5 @@
+# Ubetra Foundry. Copyright 2026 UBETRA.
+# Licensed under GPL-3.0. Additional terms under section 7(b): see NOTICE.md
 """Headless VTK renderer producing numbered multi-angle grids and piercing close-ups.
 
 Matches the visual style of v5.13 (offscreen VTK + LightKit + Phong shading + PIL labels).

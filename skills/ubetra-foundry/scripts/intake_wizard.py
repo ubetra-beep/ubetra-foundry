@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Ubetra Foundry. Copyright 2026 UBETRA.
+# Licensed under GPL-3.0. Additional terms under section 7(b): see NOTICE.md
 """Structured intake wizard for Ubetra Foundry cage specs.
 
 Walks a user or agent through the provenance gate and the same three-round
