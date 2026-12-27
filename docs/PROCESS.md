@@ -18,9 +18,19 @@ Do not use this workflow to steal or copy other people's designs. Stop and emit 
 
 The agent must emit `COMMERCIALLY_SAFE`, `NEEDS_ADJUSTMENTS`, or `NOT_PRODUCT_READY`, list each flagged element, and give concrete clean-room adjustments. Sign off only after the checklist in that skill passes.
 
-## Step 1: Anatomy and ring intake
+## Step 1: Cage type, anatomy, and ring intake
 
 Collect only the core measurements. The skill fills ergonomic defaults.
+
+**Cage type**
+
+Ask which type to build, then load the matching skill:
+
+- `ringless` — [`skills/ubetra-foundry-ringless/SKILL.md`](../skills/ubetra-foundry-ringless/SKILL.md)
+- `ringed` — [`skills/ubetra-foundry-ringed/SKILL.md`](../skills/ubetra-foundry-ringed/SKILL.md)
+- `hybrid` — [`skills/ubetra-foundry-hybrid/SKILL.md`](../skills/ubetra-foundry-hybrid/SKILL.md)
+
+Shared intake, materials, QA, watermarking, and delivery stay in [`skills/ubetra-foundry/SKILL.md`](../skills/ubetra-foundry/SKILL.md).
 
 **Anatomy (mm, inner clearance)**
 
@@ -32,7 +42,7 @@ Collect only the core measurements. The skill fills ergonomic defaults.
 
 **Base ring**
 
-If ring size or style is omitted, ask before building the ring. One size or a multi-size set is valid.
+If the cage type is ringed or hybrid and ring size or style is omitted, ask before building the ring. One size or a multi-size set is valid. A hybrid also needs the inner cage or cages the clamshell must fit.
 
 Numbered ring sizes `#0`–`#7` with inner diameters 38.1, 41.3, 44.5, 47.6, 50.8, 54.0, 57.2, 60.3 mm. Common range is 44.5–47.6 mm. Target a snug one-finger fit that does not restrict circulation. Custom IDs and oval rings are supported.
 
@@ -40,8 +50,9 @@ Ring styles: Standard, Curved/Ergo, XD/Tight-gap, Oval/Anatomical.
 
 **Retention**
 
-- Proven frenum-piercing lock, or
-- Two-screw M4 security top lock: at least 4 mm straight thread engagement per screw, at least 1.2 mm blind ceiling skin
+- Ringless: proven frenum-piercing lock
+- Ringed: two-screw M4 security top lock: at least 4 mm straight thread engagement per screw, at least 1.2 mm blind ceiling skin
+- Hybrid: curved base ring with a top locking lug, captured by a smooth two-piece clamshell bolted with two M4 bolts. The bundled generator does not automatically build this assembly.
 
 The two-screw M4 lock remains the default ring-lock hardware. For a later project, if the user wants a barrel lock instead of a security screw, offer [`hardware/optional-barrel-lock/`](../hardware/optional-barrel-lock/). Credit Reddit user u/newbie-sub. Source: https://www.printables.com/model/1828456-interface-and-burg-wachter-me2-models. Blend the interface by extruding faces and filleting, keep Foundry wall thickness and rounded body-contact edges, and keep the assembly removable after unlock. Those assets are CC BY-NC-SA.
 
@@ -55,7 +66,7 @@ Solid, titanium filigree, or ornate Celtic wireframe. Materials, for now: `PA12`
 
 Keep compute low by proving shape before the fine mesh.
 
-1. Write a spec JSON per `skills/ubetra-foundry/scripts/schema.json` for standard solid or piercing builds. Custom filigree, wireframe, bent-spine, ring-lock, and modular-insert assemblies use the same SDF pipeline (`sdf_ops.py` with numpy, scipy, scikit-image, trimesh, manifold3d). Use smooth SDF unions and subtractions. Do not apply hard post-mesh booleans or mesh-offset pads.
+1. Write a spec JSON per `skills/ubetra-foundry/scripts/schema.json` for standard solid or piercing builds. Custom filigree, wireframe, bent-spine, ring-lock, hybrid, and modular-insert assemblies use the same SDF pipeline (`sdf_ops.py` with numpy, scipy, scikit-image, trimesh, manifold3d). Use smooth SDF unions and subtractions. Do not apply hard post-mesh booleans or mesh-offset pads. A hybrid ring, locking lug, and clamshell are built by hand from [`skills/ubetra-foundry-hybrid/SKILL.md`](../skills/ubetra-foundry-hybrid/SKILL.md); `generate.py` does not emit that assembly.
 2. Draft at **0.4 mm** voxels:
 
    ```bash
@@ -96,6 +107,8 @@ Repeat until the marked defects are gone and QA still passes.
 The base cage interior stays smooth unless the user explicitly asks for pointed or anti-erection features.
 
 When those features are requested, build them as removable post-install modules. They attach after the smooth cage is seated and locked. A typical form is a two-piece bolted spiked clamshell built directly around the finished cage SDF, with verified slide-in clearance and zero internal contact during installation.
+
+That optional spiked addon is separate from the hybrid locking clamshell. The hybrid clamshell is smooth, has no spikes, and is part of the locking assembly together with a separate curved ring.
 
 Specify protrusion depths, minimum tip diameter (at least 1 mm), fastener size, and clearance. Prototype-check hinge or screw clearance and printability before metal printing.
 

@@ -1,6 +1,6 @@
 # Agent intake script
 
-Copy-ready conversation for any agent using `ubetra-foundry`. Load [`skills/ubetra-commercial-readiness/SKILL.md`](../skills/ubetra-commercial-readiness/SKILL.md) first. Ask the provenance gate, then **three short rounds**. Do not dump every question at once. After Round 3, print the confirmation block, then run the `--draft` (0.4 mm) build.
+Copy-ready conversation for any agent using `ubetra-foundry`. Load [`skills/ubetra-foundry/SKILL.md`](../skills/ubetra-foundry/SKILL.md) and [`skills/ubetra-commercial-readiness/SKILL.md`](../skills/ubetra-commercial-readiness/SKILL.md) first. Ask the provenance gate, then **three short rounds**. Do not dump every question at once. After Round 1 records the cage type, load the matching type skill. After Round 3, print the confirmation block, then run the `--draft` (0.4 mm) build, or the hybrid manual SDF draft when the type is hybrid.
 
 ## Provenance gate (before Round 1)
 
@@ -43,11 +43,17 @@ Worked example: [`examples/celtic-ringed-cage/`](../examples/celtic-ringed-cage/
 
 ---
 
-## Round 1 — Material, Style & Retention
+## Round 1 — Cage Type, Material, Style & Retention
 
-Ask these four items together.
+Ask these items together.
 
-**1. Material** — pick one:
+**1. Cage type** — pick one:
+
+- `ringless` — piercing lock, no base ring. Then load [`skills/ubetra-foundry-ringless/SKILL.md`](../skills/ubetra-foundry-ringless/SKILL.md).
+- `ringed` — base ring plus two-screw M4 top lock. Then load [`skills/ubetra-foundry-ringed/SKILL.md`](../skills/ubetra-foundry-ringed/SKILL.md).
+- `hybrid` — inner cage, separate curved base ring with a top locking lug, and a smooth two-piece clamshell. Then load [`skills/ubetra-foundry-hybrid/SKILL.md`](../skills/ubetra-foundry-hybrid/SKILL.md). The bundled generator does not automatically build this assembly.
+
+**2. Material** — pick one:
 
 - `PA12`
 - `PA12 S`
@@ -61,37 +67,38 @@ Apply the matching rules without asking again unless the user objects:
 | `PA12` / `PA12 S` | 2.40 mm | Ø4.1 mm bore for an M4 E-Z LOK wire insert | vapor / sinter finish |
 | `316L Stainless` / `Ti-6Al-4V Titanium` | 1.90 mm | Ø3.3 mm M4×0.7 tap drill | mirror-polish filleting |
 
-**2. Shell style** — pick one:
+**3. Shell style** — pick one:
 
 - `Solid`
 - `Titanium Filigree / Organic Lattice`
 - `Ornate / Celtic Wireframe`
 
-**3. Retention / hardware** — pick one:
+**4. Retention / hardware** — match the cage type:
 
-- `Ball-Trap Base Ring + Two-Screw M4 Security Top Lock`
-- `Frenum Piercing Lock (Ø4 mm Ti tube + M4 bolt)`
-- `Other Piercing [parameterized, not yet print-proven]` (`ampallang`, `apadravya`, `pa` / `prince_albert`, `reverse_pa`)
+- Ringless: `Frenum Piercing Lock (Ø4 mm Ti tube + M4 bolt)` or `Other Piercing [parameterized, not yet print-proven]` (`ampallang`, `apadravya`, `pa` / `prince_albert`, `reverse_pa`)
+- Ringed: `Ball-Trap Base Ring + Two-Screw M4 Security Top Lock`
+- Hybrid: `Curved Base Ring + Two-Piece Clamshell`
 
 If the user picks Other Piercing, say plainly that those modes are parameterized and watertight-checked, not print-proven.
 
-Default ring-lock hardware is the two-screw M4 security top lock. For a **later** project, if the user wants a barrel lock instead of a security screw, offer the optional interface in [`hardware/optional-barrel-lock/`](../hardware/optional-barrel-lock/). Credit Reddit user u/newbie-sub. Source: https://www.printables.com/model/1828456-interface-and-burg-wachter-me2-models. Keep Foundry wall thickness, rounded body-contact edges, and a removable locked assembly. Those assets are CC BY-NC-SA.
+Default ring-lock hardware is the two-screw M4 security top lock. For a **later** project, if the user wants a barrel lock instead of a security screw, offer the optional interface in [`hardware/optional-barrel-lock/`](../hardware/optional-barrel-lock/). Credit Reddit user u/newbie-sub. Source: https://www.printables.com/model/1828456-interface-and-burg-wachter-me2-models. Keep Foundry wall thickness, rounded body-contact edges, and a removable locked assembly. Those assets are CC BY-NC-SA. The barrel lock is not part of the current ringed or hybrid designs.
 
-**4. Downward angle** — pick one:
+**5. Downward angle** — pick one:
 
 - `Straight ~3°`
 - `Curved downward 15°–25°` (ask for the exact angle; 20° is a good default)
 
-On a **ring-locked** cage that curves downward, automatically keep the dorsal (top) wall longer than the ventral (bottom) wall and bevel the rear entrance. That opens the underside ball gap. Do not apply this rule to a piercing-locked cage with no ring.
+On a **ringed** cage that curves downward, automatically keep the dorsal (top) wall longer than the ventral (bottom) wall and bevel the rear entrance. That opens the underside ball gap. Do not apply this rule to a piercing-locked cage with no ring. A hybrid assembly still bends down; the clamshell tube stays in front of the ring.
 
 Suggested Round 1 wording:
 
 ```
-To size the first watertight build I need four choices:
-1. Material: PA12, PA12 S, 316L Stainless, or Ti-6Al-4V Titanium
-2. Style: Solid, Titanium Filigree / Organic Lattice, or Ornate / Celtic Wireframe
-3. Lock: Ball-Trap Base Ring + Two-Screw M4 Security Top Lock, Frenum Piercing Lock, or Other Piercing
-4. Hang: Straight ~3°, or Curved downward 15°–25°
+To size the first watertight build I need these choices:
+1. Cage type: ringless, ringed, or hybrid
+2. Material: PA12, PA12 S, 316L Stainless, or Ti-6Al-4V Titanium
+3. Style: Solid, Titanium Filigree / Organic Lattice, or Ornate / Celtic Wireframe
+4. Lock: matching the cage type (piercing lock, two-screw M4 top lock, or curved ring + two-piece clamshell)
+5. Hang: Straight ~3°, or Curved downward 15°–25°
 ```
 
 ---
@@ -109,7 +116,7 @@ Ask:
 
 Baselines if the user wants a starting point: rear 36 × 32 mm, waist 29 × 26 mm at 63°, head 35 × 32 mm, coverage 68 mm. On a downward ring-locked cage, split coverage (example: 68 mm top / 60 mm bottom).
 
-**Mandatory base-ring prompt.** If retention is ring-locked and ring dimensions were not given, ask before building the ring:
+**Mandatory base-ring prompt.** If the cage type is ringed or hybrid and ring dimensions were not given, ask before building the ring:
 
 - Size: numbered `#0` 38.1 mm, `#1` 41.3 mm, `#2` 44.5 mm, `#3` 47.6 mm, `#4` 50.8 mm, `#5` 54.0 mm, `#6` 57.2 mm, `#7` 60.3 mm, or a custom ID. One size or a multi-size set is valid. Common range is 44.5–47.6 mm; target a snug one-finger fit that does not restrict circulation.
 - Profile: `Standard`, `Curved / Ergo`, `XD / Tight-gap`, or `Oval / Anatomical`
@@ -123,9 +130,10 @@ Measurements in mm, inner clearance:
 - Coronal neck-down: ___ × ___ at ___° headlock
 - Internal head: ___ × ___
 - Ring size (#0 38.1 mm … #7 60.3 mm, or custom) and profile (Standard / Curved-Ergo / XD / Oval)
+- Hybrid only: inner cage(s) the clamshell must fit, internal length, ball gap, and side gap
 ```
 
-Skip the ring lines when the lock is a piercing with no base ring.
+Skip the ring lines when the cage type is ringless. For a hybrid, also ask which inner cage or cages the clamshell must fit. Example hybrid targets, scaled to the user's measurements: internal length about 80 mm, ball gap about 8 mm, side gap 2–4 mm.
 
 ---
 
@@ -136,6 +144,7 @@ Skip the ring lines when the lock is a piercing with no base ring.
 - Metal (`316L Stainless`, `Ti-6Al-4V Titanium`): direct M4×0.7 tap, Ø3.30 mm bore, at least 4.0 mm straight thread engagement, at least 1.2 mm blind ceiling skin
 - Plastic (`PA12`, `PA12 S`): Ø4.1 mm bore for an M4 E-Z LOK wire insert, at least 1.5×D engagement
 - Ring-lock hardware default: 2× M4×8 mm button-head pin-Torx security screws, recessed counterbores in the ring tab, 0.20–0.25 mm mating clearance
+- Hybrid clamshell hardware: 2× M4 bolts through the top bosses. Preferred inserts are M4 2D wire-thread inserts; brass heat-set inserts are the fallback. Insert strength is untested.
 - Optional later-project alternative: barrel lock instead of a security screw, using [`hardware/optional-barrel-lock/`](../hardware/optional-barrel-lock/). Credit Reddit user u/newbie-sub. Source: https://www.printables.com/model/1828456-interface-and-burg-wachter-me2-models. Ask only when the user wants that option. Keep Foundry wall thickness, rounded body-contact edges, and unlockable assembly. CC BY-NC-SA applies to those assets.
 
 **Openings**
@@ -148,6 +157,7 @@ Skip the ring lines when the lock is a piercing with no base ring.
 - Removable post-install pieces only, for example a two-piece bolted spiked clamshell
 - Never put sharp points on the interior as fixed features that contact tissue during install
 - The base cage interior stays smooth unless the user explicitly asks for a removable addon
+- The hybrid locking clamshell is smooth, with no spikes, and is not this optional addon
 
 Suggested Round 3 wording:
 
@@ -156,8 +166,8 @@ Hardware and openings:
 - Thread prep: [auto from material] — keep this?
 - Front underside tip opening: 14 mm unless you want another width
 - Cat-eye drainage slot ~14 × 8 mm? yes/no
-- Removable post-install spiked clamshell? yes/no
-- Keep the default two-screw M4 security lock, unless this later project wants the optional barrel lock?
+- Removable post-install spiked clamshell? yes/no (skip for a hybrid locking clamshell)
+- Keep the default lock for this cage type, unless this later project wants the optional barrel lock?
 ```
 
 ---
@@ -171,19 +181,23 @@ Print this compact summary and wait for a yes before generating:
 Commercial:      [COMMERCIALLY_SAFE / NEEDS_ADJUSTMENTS / NOT_PRODUCT_READY]
 Provenance:      functional brief + own-body photos + measurements
 Imported files:  [none / verified license]
+Cage type:       [ringless / ringed / hybrid]
+Type skill:      [matching SKILL.md]
 Material:        [one of the four] ([density] g/cm³)
 Style:           [Solid / Filigree / Celtic]
-Retention:       [ring-lock / frenum / other]
-Lock hardware:   [two-screw M4 default / optional barrel lock]
+Retention:       [frenum / other / ring-lock / hybrid clamshell]
+Lock hardware:   [type default / optional barrel lock]
 Bend:            [Straight ~3° / Curved N°]
 Coverage:        [top] mm top / [bottom] mm bottom
 Rear entrance:   [W] × [H] mm
 Coronal waist:   [W] × [H] mm ([angle]°)
 Internal head:   [W] × [H] mm
-Ring:            [# or custom] [profile]     (omit if no ring)
+Ring:            [# or custom] [profile]     (omit if ringless)
+Hybrid:          [inner cages, internal length, ball gap, side gap]  (omit unless hybrid)
 Thread prep:     [Ø3.3 mm tap / Ø4.1 mm insert]
 Tip opening:     [mm]
 Next:            --draft 0.4 mm, 360° 6-axis QA, then --final 0.22 mm
+                 (hybrid: manual SDF construction; generate.py does not emit that assembly)
 ===================================
 ```
 
@@ -202,4 +216,6 @@ CLI equivalent:
 python3 skills/ubetra-foundry/scripts/intake_wizard.py --out spec.json
 python3 skills/ubetra-foundry/scripts/intake_wizard.py \
   --non-interactive --preset celtic-ringed --out spec.json
+python3 skills/ubetra-foundry/scripts/intake_wizard.py \
+  --non-interactive --preset hybrid-clamshell --out spec.json
 ```

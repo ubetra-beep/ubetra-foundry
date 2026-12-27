@@ -24,6 +24,7 @@ build/
 !media/*.mp4
 !media/*.webp
 !media/*.png
+!media/**/*.png
 
 # Optional barrel-lock CAD and preview stay tracked
 !hardware/**/*.step
