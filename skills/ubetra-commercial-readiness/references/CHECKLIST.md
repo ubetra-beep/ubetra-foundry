@@ -17,8 +17,8 @@ Do not use this workflow to steal or copy other people's designs.
 [ ] Fit comes from the user's own measurements; own-body photos used only as anatomy reference
 [ ] No request to replicate, clone, reverse-engineer, or closely imitate a commercial product
 [ ] No third-party product photos, listings, or brand/model names used as geometry sources
-[ ] No imported STL/STEP/OBJ/3MF/SCAD/CAD with NC, All Rights Reserved, or unknown license
-[ ] Any imported file has author, source URL or path, and a license that allows the intended commercial use
+[ ] No imported STL/STEP/OBJ/3MF/SCAD/CAD with a missing, unknown, NC, All Rights Reserved, or otherwise non-allowlisted license
+[ ] Any imported file has author, source URL or provenance link, and a license on the commercial-safe allowlist (`CC0`, `Public Domain`, `CC-BY`, `MIT`, `Apache-2.0`, `BSD`, `GPL-3.0`, or `Self-authored / Original`)
 [ ] Optional barrel-lock assets from hardware/optional-barrel-lock/ are unused, or the project is non-commercial and keeps CC BY-NC-SA with credit to u/newbie-sub and https://www.printables.com/model/1828456-interface-and-burg-wachter-me2-models
 [ ] Mesh, spec, and renders contain no third-party logos, brand names, or wordmarks
 [ ] Silhouette, lattice, ring, and lock are original parametric work, not traced trade dress

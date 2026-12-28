@@ -25,7 +25,7 @@ Ubetra Foundry turns a short anatomy brief into print-ready cage geometry. Agent
 [`skills/ubetra-foundry/SKILL.md`](skills/ubetra-foundry/SKILL.md) stays the shared entry point for intake, materials, QA, watermarking, and delivery. In two or three prompts the skills produce:
 
 - Watertight 3MF/STL parametric cages in solid, titanium filigree, or ornate Celtic wireframe
-- Ergonomic pressure-point-free base rings (numbered sizes `#0`–`#7` with inner diameters `38.1 mm`–`60.3 mm`, round, Curved/Ergo, XD, or Oval/Anatomical), with a longer dorsal wall on downward-angled ringed cages for an anti-pinch ball gap
+- Ergonomic pressure-point-free base rings (numbered sizes `#0`–`#7` with inner diameters `38.1 mm`–`60.3 mm`, round, Curved/Ergo, Thicker Ring, or Oval/Anatomical), with a longer dorsal wall on downward-angled ringed cages for an anti-pinch ball gap
 - A proven frenum-piercing lock, or a two-screw M4 security top lock with at least 4 mm straight thread engagement and at least 1.2 mm blind ceiling skin
 - A hybrid construction guide for a curved ring, locking lug, and smooth clamshell. The bundled generator does not automatically build that assembly. Reference screenshots are in [`media/hybrid/`](media/hybrid/).
 - Automated 360° 6-axis sharp-edge and dihedral-angle QA before export

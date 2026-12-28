@@ -22,7 +22,7 @@ I will not copy an existing commercial product or remix a non-free 3D file.
 - Are you asking me to replicate a commercial product, or to import an STL/STEP/OBJ/3MF/CAD file?
 ```
 
-If the user uploads product photos, listings, or brand/model names and asks to clone them, emit `NOT_PRODUCT_READY` and stop. If they import a 3D file, require author, source, and a license that allows the intended commercial use. Unknown or non-commercial files are `NOT_PRODUCT_READY`. Then continue with Round 1 only when the brief is clean-room.
+If the user uploads product photos, listings, or brand/model names and asks to clone them, emit `NOT_PRODUCT_READY` and stop. If they import a 3D file, require the author / creator name, a source URL or provenance link, and a license on the commercial-safe allowlist: `CC0`, `Public Domain`, `CC-BY`, `MIT`, `Apache-2.0`, `BSD`, `GPL-3.0`, or `Self-authored / Original`. Missing provenance, unknown or ambiguous licenses, NC licenses, All Rights Reserved, and answers such as "found on Thingiverse" are `NOT_PRODUCT_READY`. Then continue with Round 1 only when the brief is clean-room.
 
 ---
 
@@ -121,7 +121,7 @@ Baselines if the user wants a starting point: rear 36 × 32 mm, waist 29 × 26 m
 **Mandatory base-ring prompt.** If the cage type is ringed or hybrid and ring dimensions were not given, ask before building the ring:
 
 - Size: numbered `#0` 38.1 mm, `#1` 41.3 mm, `#2` 44.5 mm, `#3` 47.6 mm, `#4` 50.8 mm, `#5` 54.0 mm, `#6` 57.2 mm, `#7` 60.3 mm, or a custom ID. One size or a multi-size set is valid. Common range is 44.5–47.6 mm; target a snug one-finger fit that does not restrict circulation.
-- Profile: `Standard`, `Curved / Ergo`, `XD / Tight-gap`, or `Oval / Anatomical`
+- Profile: `Standard`, `Curved / Ergo`, `Thicker Ring`, or `Oval / Anatomical`
 
 Suggested Round 2 wording:
 
@@ -133,7 +133,7 @@ Measurements in mm, inner clearance:
 - Headlock adjustment (default 0; + rearward / − toward tip): ___ mm
 - Coronal neck-down: ___ × ___ at ___° headlock
 - Internal head: ___ × ___
-- Ring size (#0 38.1 mm … #7 60.3 mm, or custom) and profile (Standard / Curved-Ergo / XD / Oval)
+- Ring size (#0 38.1 mm … #7 60.3 mm, or custom) and profile (Standard / Curved-Ergo / Thicker Ring / Oval)
 - Hybrid only: inner cage(s) the clamshell must fit, internal length, ball gap, and side gap
 ```
 
@@ -184,7 +184,7 @@ Print this compact summary and wait for a yes before generating:
 === Ubetra Foundry confirmation ===
 Commercial:      [COMMERCIALLY_SAFE / NEEDS_ADJUSTMENTS / NOT_PRODUCT_READY]
 Provenance:      functional brief + own-body photos + measurements
-Imported files:  [none / verified license]
+Imported files:  [none / author + source URL + allowlisted license]
 Cage type:       [ringless / ringed / hybrid]
 Type skill:      [matching SKILL.md]
 Material:        [one of the four] ([density] g/cm³)

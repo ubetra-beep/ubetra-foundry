@@ -60,7 +60,7 @@ Collect (or confirm defaults for):
    - **Ring styles:**
      - **Standard:** ~8 mm axial thickness, flat plane; good default baseline.
      - **Curved / Ergo:** ~5 mm backward sweep along the lower arc to relieve pressure under the scrotum and open the underside ball gap (watch for slip-out if paired with too loose an ID).
-     - **XD / Tight-gap:** +2.5 mm forward thickness to tighten the ball gap and boost rigidity against slip-out.
+     - **Thicker Ring:** +2.5 mm forward thickness to tighten the ball gap and boost rigidity against slip-out.
      - **Oval / Anatomical:** same inner circumference as the nominal round ID, reshaped slightly wider than tall so the diagonal ball gap stays even around the cage and pubic/groin load spreads evenly.
 4. **Retention and hardware defaults:**
    - **Frenum piercing lock (proven, ringless default):** recessed Ø6.0 × 2.1 mm button-head counterbore, Ø4.1 mm dual-side pockets for a 4.0 mm OD × 0.5 mm wall titanium tube, blind far-side pocket with flat bottom (≥ 1.2 mm skin). Left threaded bore: Ø4.1 mm for an M4 1D wire insert (PA12/nylon) or Ø3.3 mm for direct M4×0.7 tapping in titanium (carbide pre-drill). M4 button-head bolt (~26 mm underhead, threads near head only, ~2.9 mm shank through the 3.0 mm ID tube; a polished/modified titanium bike brake bolt can also be adapted).
