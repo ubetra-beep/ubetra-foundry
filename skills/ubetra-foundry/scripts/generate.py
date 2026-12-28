@@ -106,7 +106,7 @@ def main():
         _log(
             "Headlock lip: "
             f"Y={headlock.get('headlock_lip_y_mm')} mm, "
-            f"dorsal {headlock.get('headlock_dorsal_from_tip_mm')} mm back from inside tip, "
+            f"{headlock.get('headlock_from_tip_mm')} mm back from inside tip along the cage bend, "
             f"glans={headlock.get('glans_length_mm')} mm, "
             f"adjust={headlock.get('headlock_adjust_mm')} mm "
             f"(+adjust moves the lip rearward)"

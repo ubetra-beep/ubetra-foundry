@@ -759,8 +759,10 @@ def interactive_answers() -> Dict[str, Any]:
     headlock = parse_float(ask("Headlock angle (deg)", "63"), "Headlock angle", 50.0, 75.0)
     head_w = parse_float(ask("Internal head width", "35"), "Internal head width", 20.0, 55.0)
     head_h = parse_float(ask("Internal head height", "32"), "Internal head height", 18.0, 52.0)
-    print("  Glans length is measured along the top from the tip back to the corona.")
+    print("  Glans length is measured from the tip back to the corona.")
+    print("  The lip sits that far back from the inside front tip, following the overall cage bend.")
     print("  Credit: tdfun suggested this control. Headlock adjustment default 0; + moves the lip rearward.")
+    print("  Intake accepts 16–50 mm. glans length + adjustment must stay at least 14 mm.")
     glans_len = parse_float(ask("Glans length, dorsal tip to corona (mm)", "26"), "Glans length", 16.0, 50.0)
     headlock_adjust = parse_float(
         ask("Headlock adjustment (mm, + rearward / − toward tip)", "0"),

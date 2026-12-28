@@ -300,14 +300,14 @@ def render_headlock_section(mesh, out_dir, body_info, title_prefix="Parametric C
         if lip_z is not None:
             ax.plot([float(lip_y)], [float(lip_z)], "o", color="#1d4ed8", ms=7)
     if tip_y is not None:
-        ax.axvline(float(tip_y), color="#047857", lw=1.2, ls="--", label="inside front plane")
+        ax.axvline(float(tip_y), color="#047857", lw=1.2, ls="--", label="inside front tip")
 
-    dorsal = headlock.get("headlock_dorsal_from_tip_mm")
+    from_tip = headlock.get("headlock_from_tip_mm")
     glans = headlock.get("glans_length_mm")
     adjust = headlock.get("headlock_adjust_mm")
     caption = (
         f"{title_prefix} — side section (x≈0)\n"
-        f"lip Y={lip_y} mm, dorsal from inside tip={dorsal} mm, "
+        f"lip Y={lip_y} mm, bend-axis from inside tip={from_tip} mm, "
         f"glans={glans} mm, adjust={adjust} mm (+adjust moves lip rearward)"
     )
     ax.set_title(caption, fontsize=10)

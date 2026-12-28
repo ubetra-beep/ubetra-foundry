@@ -3,7 +3,7 @@
 A standalone, 100% analytic Signed Distance Field (SDF) generator for custom 3D-printable chastity cages driven by anatomy measurements, coverage length, and piercing geometry. Zero dependency on baked base meshes or external SDF caches.
 
 ## Pipeline
-1. **Analytic Body SDF (`body.py`)**: Smooth C¹/C² `PchipInterpolator` loft across rear sleeve (superellipse with rolled slanted rim), coronal waist constriction, glans dome, optional ventral piercing trough, 3D front opening (`rounded_rect` / `stadium` / `cat_eye`), and optional ventral viewing/drain window. Headlock placement (`headlock.py`) sets the waist / rounded lip from dorsal `glans_length_mm` plus signed `headlock_adjust_mm`, measured back from the inside tip along the dorsal curve. Credit: tdfun. Legacy `waist_y_mm` still overrides Y when present.
+1. **Analytic Body SDF (`body.py`)**: Smooth C¹/C² `PchipInterpolator` loft across rear sleeve (superellipse with rolled slanted rim), coronal waist constriction, glans dome, optional ventral piercing trough, 3D front opening (`rounded_rect` / `stadium` / `cat_eye`), and optional ventral viewing/drain window. Headlock placement (`headlock.py`) sets the waist / rounded lip from `glans_length_mm` plus signed `headlock_adjust_mm`, measured back from the frontmost inside tip along the overall cage bend. Local corona and glans contour are not part of that length. Credit: tdfun. Legacy `waist_y_mm` still overrides Y when present.
 2. **Piercing Engine (`piercing.py`)**:
    - Conforming smooth-ramped entry boss via gradient-gated normal offset (zero overhang fins).
    - Rim-checked gradient-gated C² compact-support smooth outer swell on blind far walls (guarantees ≥ `target_min_skin_mm` behind the entire blind bottom rim with no double ridge).
