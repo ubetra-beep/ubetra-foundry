@@ -45,6 +45,7 @@ Assembly order: put on the ring, seat the inner cage, close the two clamshell ha
 ## Inputs to collect
 
 - The finished inner cage geometry (its outer surface SDF) and, if the clamshell must fit more than one cage, every cage it must fit.
+- When building a **new** inner cage, collect `anatomy.glans_length_mm` and `anatomy.headlock_adjust_mm` and place that cage's headlock with the shared rule. A finished inner cage already carries its own lip; do not rebuild it unless the user asks.
 - Ring size and style. Example: `#3`, 47.6 mm ID, Curved/Ergo.
 - Target internal length from the clamshell rear entrance to the cage front inside. Example: about 80 mm.
 - Target underside ball gap between the ring and the bottom of the clamshell or cage. Example: about 8 mm.
@@ -199,7 +200,7 @@ The default ringed hardware remains the two-screw M4 security top lock. The prov
 
 ## Full construction sequence
 
-1. Intake: cage type hybrid, inner cage(s), ring size/style, internal length, ball gap, side gap, hardware, material.
+1. Intake: cage type hybrid, inner cage(s), ring size/style, internal length, ball gap, side gap, hardware, material. If a new inner cage is being built, also collect `anatomy.glans_length_mm` and `anatomy.headlock_adjust_mm`.
 2. Load the inner cage(s); build the universal outer envelope SDF and the rear bore profile.
 3. Build the curved ring: correct orientation, backward tilt tuned to the ball gap, rearward shift so the tube entrance is in front of the ring, smooth rear taper, rounded lower tip.
 4. Add the multi-axis locking lug on top of the ring, lying on the cage top with clearance.

@@ -111,6 +111,8 @@ Ask:
 
 - Coverage length: top / dorsal **and** bottom / ventral (mm)
 - Rear shaft entrance: width × height
+- Glans length: length from the tip back to the corona / ridge behind the glans (mm). The lip sits that far back from the inside front tip, following the overall cage bend. Credit: tdfun suggested this measurement for headlock placement. Intake accepts 16–50 mm; `glans length + adjustment` must stay at least 14 mm, and the lip must keep a 16 mm rear sleeve.
+- Headlock adjustment: signed fine-tune in mm, default `0` (range `±6`). Positive moves the lip rearward; negative moves it toward the tip.
 - Coronal waist neck-down: width × height, plus headlock angle (default ~63°)
 - Internal head: width × height
 
@@ -127,6 +129,8 @@ Suggested Round 2 wording:
 Measurements in mm, inner clearance:
 - Coverage length: top ___ / bottom ___
 - Rear shaft entrance: ___ × ___
+- Glans length (tip to corona, along the top): ___ mm
+- Headlock adjustment (default 0; + rearward / − toward tip): ___ mm
 - Coronal neck-down: ___ × ___ at ___° headlock
 - Internal head: ___ × ___
 - Ring size (#0 38.1 mm … #7 60.3 mm, or custom) and profile (Standard / Curved-Ergo / XD / Oval)
@@ -190,6 +194,8 @@ Lock hardware:   [type default / optional barrel lock]
 Bend:            [Straight ~3° / Curved N°]
 Coverage:        [top] mm top / [bottom] mm bottom
 Rear entrance:   [W] × [H] mm
+Glans length:    [mm] dorsal, tip to corona
+Headlock adjust: [mm] (+ rearward / − toward tip)
 Coronal waist:   [W] × [H] mm ([angle]°)
 Internal head:   [W] × [H] mm
 Ring:            [# or custom] [profile]     (omit if ringless)

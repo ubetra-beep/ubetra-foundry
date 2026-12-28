@@ -22,17 +22,21 @@ Collect, or confirm defaults for:
 
 - Coverage length (rear rim to nose tip)
 - Rear shaft entrance width × height
+- Glans length (`anatomy.glans_length_mm`): tip-to-corona length. Intake accepts 16–50 mm.
+- Headlock adjustment (`anatomy.headlock_adjust_mm`): signed fine-tune, default 0, range ±6 mm. Positive moves the lip rearward; negative moves it toward the tip.
 - Coronal neck-down width × height and headlock slope
-- Internal head width × height and length
+- Internal head width × height
 - Piercing type and location
 - Front opening shape
 - Material
 
 Example baselines used by the generator: rear entrance about 36 × 32 mm, internal head about 35 × 32 mm, headlock slope about 63–64°, straight bend default 3°. Scale every example value to the user's own measurements.
 
+Ringless cages use `anatomy.glans_length_mm` and `anatomy.headlock_adjust_mm` directly. Keep overall coverage length and the front tip fixed. Start at the frontmost inside tip and walk backward by `glans_length_mm + headlock_adjust_mm` along the overall cage bend. On a straight cage the lip Y is approximately `inside_tip_Y − glans_length_mm − headlock_adjust_mm`. `glans_length_mm + headlock_adjust_mm` must stay at least 14 mm, and the lip must remain at least 16 mm forward of the rear rim. Do not silently clamp an unfit request. Default frenum Y is 3 mm behind the solved lip and follows a moved headlock. Credit: tdfun suggested the glans-length headlock control. Full placement rules stay in [`skills/ubetra-foundry/SKILL.md`](../ubetra-foundry/SKILL.md).
+
 ## Construction sequence
 
-1. Build the inner cavity as a smooth loft along Y: rear sleeve (superellipse section with a rolled, slanted rim), coronal waist constriction, glans chamber, and domed front. Use smooth C1/C2 interpolation between sections.
+1. Build the inner cavity as a smooth loft along Y: rear sleeve (superellipse section with a rolled, slanted rim), coronal waist constriction placed from `glans_length_mm` and `headlock_adjust_mm`, glans chamber, and domed front. Use smooth C1/C2 interpolation between sections.
 2. Offset the cavity outward by the wall thickness to get the outer skin. Keep the interior smooth, with no ridges or bumps.
 3. Cut the front tip opening and any drainage slot. Round every rim.
 4. Add the piercing lock. Cut every hole directly in the SDF with rounded intersections: about 0.6–0.8 mm fillets at hole mouths, about 0.4 mm where the counterbore floor meets the bore, and a rounded blind-hole bottom.
@@ -40,7 +44,7 @@ Example baselines used by the generator: rear entrance about 36 × 32 mm, intern
 
 ### Frenum lock (proven)
 
-A lateral M4 bolt sits under the coronal waist.
+A lateral M4 bolt sits under the coronal waist. Default frenum Y is 3 mm behind the solved headlock lip.
 
 - Recessed Ø6.0 × 2.1 mm button-head counterbore.
 - The bolt passes through a Ø4.0 mm OD × 0.5 mm wall titanium tube (3.0 mm bore).
@@ -70,4 +74,4 @@ Default hardware is the proven frenum lock: M4 button head, titanium tube Ø4.0 
 
 ## QA and delivery
 
-Run the shared QA, watermark, 3MF-first delivery, and Ko-fi close from [`skills/ubetra-foundry/SKILL.md`](../ubetra-foundry/SKILL.md). Report that non-frenum piercing modes are parameterized and not print-proven.
+Run the shared QA, watermark, 3MF-first delivery, and Ko-fi close from [`skills/ubetra-foundry/SKILL.md`](../ubetra-foundry/SKILL.md). Confirm the headlock lip in `section_side.png` against `glans_length_mm` and `headlock_adjust_mm`. Report that non-frenum piercing modes are parameterized and not print-proven.

@@ -10,9 +10,13 @@ This prompt is a ringed cage. Load `ubetra-foundry-ringed` after the shared entr
 Use `ubetra-foundry` and `ubetra-foundry-ringed` to design an ornate Celtic wireframe cage with a 20° downward bend, a 47.6 mm oval ball-trap ring, and a two-screw M4 top lock (4 mm+ thread contact) for Ti-6Al-4V:
 - Coverage length: 68 mm top / 60 mm bottom
 - Rear shaft entrance: 36 × 32 mm
+- Glans length: 28 mm dorsal, tip to corona
+- Headlock adjustment: 0 mm (positive moves the lip rearward)
 - Coronal neck-down: 29 × 26 mm (63° headlock)
 - Internal head: 35 × 32 mm
 ```
+
+Credit: tdfun suggested the glans-length headlock control.
 
 ## Prompt 2 (Markup Revision)
 
@@ -30,6 +34,8 @@ After the revision, re-verify 360° 6-axis views and dihedral angles before expo
 Use `ubetra-foundry` and `ubetra-foundry-ringless` to design a solid cage with a proven frenum piercing lock for PA12:
 - Coverage length: 68 mm
 - Rear shaft entrance: 36 × 32 mm
+- Glans length: 26 mm dorsal, tip to corona
+- Headlock adjustment: 0 mm
 - Coronal neck-down: 29 × 26 mm (63° headlock)
 - Internal head: 35 × 32 mm
 ```
@@ -41,6 +47,7 @@ The bundled generator does not automatically build the hybrid assembly. Follow t
 ```
 Use `ubetra-foundry` and `ubetra-foundry-hybrid` to design a hybrid cage for PA12:
 - Inner cages: a finished ringless filigree cage, and a matching solid cage
+- If building a new inner cage: glans length 26 mm dorsal, tip to corona; headlock adjustment 0 mm
 - Ring: #3, 47.6 mm ID, Curved / Ergo
 - Internal length: 80 mm
 - Underside ball gap: 8 mm
