@@ -215,6 +215,8 @@ PRESETS: Dict[str, Dict[str, Any]] = {
         "headlock_angle_deg": 63.0,
         "internal_head_width_mm": 35.0,
         "internal_head_height_mm": 32.0,
+        "glans_length_mm": 25.0,
+        "headlock_adjust_mm": 0.0,
         "ring_sizes": ["#3"],
         "ring_ids_mm": [47.6],
         "ring_profile": "Oval / Anatomical",
@@ -242,6 +244,8 @@ PRESETS: Dict[str, Dict[str, Any]] = {
         "headlock_angle_deg": 63.0,
         "internal_head_width_mm": 35.0,
         "internal_head_height_mm": 32.0,
+        "glans_length_mm": 25.0,
+        "headlock_adjust_mm": 0.0,
         "ring_sizes": [],
         "ring_ids_mm": [],
         "ring_profile": None,
@@ -407,6 +411,18 @@ def validate_answers(answers: Dict[str, Any]) -> Dict[str, Any]:
     ):
         answers[field] = parse_float(answers[field], label, lo=lo, hi=hi)
 
+    glans_raw = answers.get("glans_length_mm")
+    answers["glans_length_mm"] = parse_float(
+        25.0 if glans_raw in (None, "") else glans_raw, "Glans length", lo=12.0, hi=55.0
+    )
+    adjust_raw = answers.get("headlock_adjust_mm")
+    answers["headlock_adjust_mm"] = parse_float(
+        0.0 if adjust_raw in (None, "") else adjust_raw,
+        "Headlock adjustment",
+        lo=-12.0,
+        hi=12.0,
+    )
+
     answers["cat_eye_drainage"] = bool(answers.get("cat_eye_drainage"))
     if answers["cat_eye_drainage"]:
         answers["cat_eye_width_mm"] = parse_float(
@@ -496,6 +512,8 @@ def build_spec(answers: Dict[str, Any]) -> Dict[str, Any]:
             "headlock_angle_deg": answers["headlock_angle_deg"],
             "internal_head_width": answers["internal_head_width_mm"],
             "internal_head_height": answers["internal_head_height_mm"],
+            "glans_length": answers["glans_length_mm"],
+            "headlock_adjust": answers["headlock_adjust_mm"],
         },
         "ring": None,
         "openings": {
@@ -543,6 +561,9 @@ def format_prompt(spec: Dict[str, Any]) -> str:
         f"- Coronal neck-down: {anat['coronal_waist_width']:g} × {anat['coronal_waist_height']:g} mm "
         f"({anat['headlock_angle_deg']:g}° headlock)",
         f"- Internal head: {anat['internal_head_width']:g} × {anat['internal_head_height']:g} mm",
+        f"- Glans length: {anat['glans_length']:g} mm (tip to corona along the top)",
+        f"- Headlock adjustment: {anat['headlock_adjust']:g} mm "
+        "(+ moves the lip toward the tip, − toward the base; default 0)",
     ]
     if spec["ring"]:
         ids = ", ".join(f"{v:g} mm" for v in spec["ring"]["ids_mm"])
@@ -589,6 +610,8 @@ def format_confirmation(spec: Dict[str, Any]) -> str:
         f"Coronal waist:   {anat['coronal_waist_width']:g} × {anat['coronal_waist_height']:g} mm  "
         f"({anat['headlock_angle_deg']:g}°)",
         f"Internal head:   {anat['internal_head_width']:g} × {anat['internal_head_height']:g} mm",
+        f"Glans length:    {anat['glans_length']:g} mm (tip to corona along the top)",
+        f"Headlock adjust: {anat['headlock_adjust']:g} mm (+ toward tip, − toward base)",
     ]
     if spec["ring"]:
         rows.append(
@@ -745,6 +768,18 @@ def interactive_answers() -> Dict[str, Any]:
     headlock = parse_float(ask("Headlock angle (deg)", "63"), "Headlock angle", 50.0, 75.0)
     head_w = parse_float(ask("Internal head width", "35"), "Internal head width", 20.0, 55.0)
     head_h = parse_float(ask("Internal head height", "32"), "Internal head height", 18.0, 52.0)
+    glans_len = parse_float(
+        ask("Glans length, tip to corona along the top", "25"),
+        "Glans length",
+        12.0,
+        55.0,
+    )
+    headlock_adjust = parse_float(
+        ask("Headlock adjustment (+ toward tip, − toward base)", "0"),
+        "Headlock adjustment",
+        -12.0,
+        12.0,
+    )
 
     ring_sizes: List[str] = []
     ring_ids: List[float] = []
@@ -797,6 +832,8 @@ def interactive_answers() -> Dict[str, Any]:
         "headlock_angle_deg": headlock,
         "internal_head_width_mm": head_w,
         "internal_head_height_mm": head_h,
+        "glans_length_mm": glans_len,
+        "headlock_adjust_mm": headlock_adjust,
         "ring_sizes": ring_sizes,
         "ring_ids_mm": ring_ids,
         "ring_profile": ring_profile,
@@ -833,6 +870,8 @@ def answers_from_cli(args: argparse.Namespace) -> Dict[str, Any]:
             "headlock_angle_deg": args.headlock,
             "internal_head_width_mm": args.head_width,
             "internal_head_height_mm": args.head_height,
+            "glans_length_mm": args.glans_length,
+            "headlock_adjust_mm": 0.0 if args.headlock_adjust is None else args.headlock_adjust,
             "ring_sizes": [],
             "ring_ids_mm": [],
             "ring_profile": args.ring_profile,
@@ -865,6 +904,8 @@ def answers_from_cli(args: argparse.Namespace) -> Dict[str, Any]:
         "headlock_angle_deg": args.headlock,
         "internal_head_width_mm": args.head_width,
         "internal_head_height_mm": args.head_height,
+        "glans_length_mm": args.glans_length,
+        "headlock_adjust_mm": args.headlock_adjust,
         "ring_profile": args.ring_profile,
         "front_tip_opening_mm": args.tip_opening,
     }
@@ -919,6 +960,16 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--headlock", type=float, help="Headlock angle (deg).")
     parser.add_argument("--head-width", type=float, help="Internal head width (mm).")
     parser.add_argument("--head-height", type=float, help="Internal head height (mm).")
+    parser.add_argument(
+        "--glans-length",
+        type=float,
+        help="Glans length from tip to corona along the top (mm).",
+    )
+    parser.add_argument(
+        "--headlock-adjust",
+        type=float,
+        help="Signed headlock fine-tune in mm. Positive moves the lip toward the tip; negative toward the base. Default 0.",
+    )
     parser.add_argument("--ring-size", help="Ring size #0–#7, custom ID, or comma-separated set.")
     parser.add_argument("--ring-profile", help="Standard, Curved / Ergo, XD / Tight-gap, Oval / Anatomical.")
     parser.add_argument("--tip-opening", type=float, help="Front underside tip opening (mm).")
@@ -946,6 +997,7 @@ def require_noninteractive_fields(answers: Dict[str, Any]) -> None:
         "headlock_angle_deg",
         "internal_head_width_mm",
         "internal_head_height_mm",
+        "glans_length_mm",
         "front_tip_opening_mm",
     )
     missing = [key for key in required if answers.get(key) in (None, "")]

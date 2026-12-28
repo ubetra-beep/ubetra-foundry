@@ -28,7 +28,11 @@ Collect only the core measurements. The skill fills ergonomic defaults.
 - Rear shaft entrance: width × height
 - Coronal neck-down: width × height, plus headlock slope when known
 - Internal head: width × height
+- Glans length: tip to corona along the top. Places the headlock lip by measuring backward from the inside of the front tip, following the dorsal curve on a bent cage.
+- Headlock adjustment: signed mm, default 0. Positive moves the lip toward the tip; negative moves it toward the base. Coverage length and the front tip stay fixed.
 - Downward bend angle when the cage is curved (straight default is 3°)
+
+See [`HEADLOCK_CONTROLS.md`](HEADLOCK_CONTROLS.md). If the requested lip does not fit, stop; do not clamp.
 
 **Base ring**
 

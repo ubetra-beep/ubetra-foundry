@@ -10,7 +10,22 @@ Use `ubetra-foundry` to design an ornate Celtic wireframe cage with a 20° downw
 - Rear shaft entrance: 36 × 32 mm
 - Coronal neck-down: 29 × 26 mm (63° headlock)
 - Internal head: 35 × 32 mm
+- Glans length: 25 mm (tip to corona along the top)
+- Headlock adjustment: 0 mm (+ toward tip, − toward base)
 ```
+
+## Prompt 1b (Headlock placement from glans length)
+
+Use this when the wearer measurement for glans length is known, or when the lip needs a small shift without changing coverage length.
+
+```
+Keep coverage length and the front tip unchanged. Place the headlock from these two controls:
+- Glans length: [mm] measured along the top from the tip back to the ridge behind the glans (corona)
+- Headlock adjustment: [mm], default 0. Positive moves the lip toward the tip; negative moves it toward the base.
+Measure backward from the inside of the front tip, following the dorsal curve if the cage bends downward. Move the solid headlock band with the lip. Report the resulting lip Y and dorsal arc, and show the side section. If the position does not fit, stop and say so; do not clamp it.
+```
+
+Replace the bracketed values. Details: [`HEADLOCK_CONTROLS.md`](HEADLOCK_CONTROLS.md).
 
 ## Prompt 2 (Markup Revision)
 

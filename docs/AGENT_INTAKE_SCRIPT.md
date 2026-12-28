@@ -106,8 +106,12 @@ Ask:
 - Rear shaft entrance: width × height
 - Coronal waist neck-down: width × height, plus headlock angle (default ~63°)
 - Internal head: width × height
+- **Glans length:** tip to corona along the top (mm). This places the headlock lip.
+- **Headlock adjustment:** signed mm, default 0. Positive moves the lip toward the tip; negative moves it toward the base.
 
-Baselines if the user wants a starting point: rear 36 × 32 mm, waist 29 × 26 mm at 63°, head 35 × 32 mm, coverage 68 mm. On a downward ring-locked cage, split coverage (example: 68 mm top / 60 mm bottom).
+Baselines if the user wants a starting point: rear 36 × 32 mm, waist 29 × 26 mm at 63°, head 35 × 32 mm, glans length 25 mm, headlock adjustment 0, coverage 68 mm. On a downward ring-locked cage, split coverage (example: 68 mm top / 60 mm bottom).
+
+Full placement rules for app integrations: [`HEADLOCK_CONTROLS.md`](HEADLOCK_CONTROLS.md).
 
 **Mandatory base-ring prompt.** If retention is ring-locked and ring dimensions were not given, ask before building the ring:
 
@@ -122,6 +126,8 @@ Measurements in mm, inner clearance:
 - Rear shaft entrance: ___ × ___
 - Coronal neck-down: ___ × ___ at ___° headlock
 - Internal head: ___ × ___
+- Glans length (tip to corona along the top): ___ mm
+- Headlock adjustment (default 0; + toward tip, − toward base): ___ mm
 - Ring size (#0 38.1 mm … #7 60.3 mm, or custom) and profile (Standard / Curved-Ergo / XD / Oval)
 ```
 
@@ -180,6 +186,8 @@ Coverage:        [top] mm top / [bottom] mm bottom
 Rear entrance:   [W] × [H] mm
 Coronal waist:   [W] × [H] mm ([angle]°)
 Internal head:   [W] × [H] mm
+Glans length:    [mm] (tip to corona along the top)
+Headlock adjust: [mm] (+ toward tip, − toward base)
 Ring:            [# or custom] [profile]     (omit if no ring)
 Thread prep:     [Ø3.3 mm tap / Ø4.1 mm insert]
 Tip opening:     [mm]

@@ -7,15 +7,15 @@
     "glans_width_in_mm": 40,
     "glans_height_in_mm": 40,
     "glans_length_mm": 25,
+    "headlock_adjust_mm": 0,
     "waist_width_in_mm": 25,
     "waist_height_in_mm": 30.5,
-    "waist_y_mm": 33,
     "downward_bend_deg": 3,
     "ring_id_mm": 47.6
   },
   "piercing": {
     "type": "frenum",
-    "y_mm": 28.5,
+    "y_mm": 38.1,
     "z_from_floor_mm": 5.5,
     "entry_side": "left",
     "blind_far_hole": true,
@@ -62,7 +62,7 @@
       "style": "cat_eye",
       "width_mm": 14,
       "height_mm": 8,
-      "y_mm": 28.5,
+      "y_mm": 37.1,
       "edge_fillet_mm": 0.65
     }
   },

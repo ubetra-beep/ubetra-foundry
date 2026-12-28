@@ -10,6 +10,8 @@ Use ubetra-foundry to design an ornate Celtic wireframe cage with a 20° downwar
 - Rear shaft entrance: 36 × 32 mm
 - Coronal neck-down: 29 × 26 mm (63° headlock)
 - Internal head: 35 × 32 mm
+- Glans length: 25 mm (tip to corona along the top)
+- Headlock adjustment: 0 mm (+ toward tip, − toward base)
 ```
 
 The same brief is Round 1–2 of [`docs/AGENT_INTAKE_SCRIPT.md`](../../docs/AGENT_INTAKE_SCRIPT.md). Generate a matching spec with:

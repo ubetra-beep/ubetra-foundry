@@ -167,6 +167,55 @@ def _make_screw_mesh(p_info):
     return _to_poly(sc)
 
 
+def render_headlock_section(mesh, out_dir, body_info, title_prefix="Parametric Cage"):
+    """Side section of the actual mesh with the headlock lip marked.
+
+    Uses the same exported geometry as STL/3MF. The vertical marker is the
+    resolved lip Y so a reviewer can check glans length and adjustment.
+    """
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    headlock = (body_info or {}).get("headlock") or {}
+    lip_y = float(headlock.get("headlock_y_mm", body_info.get("y_waist", 0.0)))
+    peak_y = float(headlock.get("y_glans_peak_mm", body_info.get("y_glans_peak", lip_y)))
+    inner_tip = float(headlock.get("inner_tip_y_mm", body_info.get("inner_length_mm", 0.0)))
+    band_min = float(headlock.get("headlock_band_y_min_mm", lip_y - 8.0))
+    band_max = float(headlock.get("headlock_band_y_max_mm", lip_y + 8.0))
+    arc = headlock.get("headlock_dorsal_arc_from_inner_tip_mm")
+    glans = headlock.get("glans_length_mm")
+    adjust = headlock.get("headlock_adjust_mm", 0.0)
+
+    fig, ax = plt.subplots(figsize=(10.2, 5.6), dpi=120)
+    section = mesh.section(plane_origin=[0.0, 0.0, 0.0], plane_normal=[1.0, 0.0, 0.0])
+    if section is not None:
+        for poly in section.discrete:
+            pts = np.asarray(poly)
+            ax.plot(pts[:, 1], pts[:, 2], color="#4a4f55", linewidth=1.0)
+    ax.axvspan(band_min, band_max, color="#6fe400", alpha=0.18, label="solid headlock band")
+    ax.axvline(lip_y, color="#1b7f00", linewidth=1.6, label=f"headlock lip Y={lip_y:.2f} mm")
+    ax.axvline(peak_y, color="#c47b00", linewidth=1.0, linestyle="--", label=f"glans peak Y={peak_y:.2f} mm")
+    ax.axvline(inner_tip, color="#444444", linewidth=1.0, linestyle=":", label=f"inner tip Y={inner_tip:.2f} mm")
+    ax.set_aspect("equal", adjustable="box")
+    ax.set_xlabel("Y from rear rim (mm)")
+    ax.set_ylabel("Z dorsal (+) / ventral (−) (mm)")
+    subtitle = (
+        f"glans {glans} mm, adjust {adjust} mm, dorsal arc to inner tip {arc} mm"
+        if arc is not None
+        else f"lip Y={lip_y:.2f} mm"
+    )
+    ax.set_title(f"{title_prefix} — side section (X=0)\n{subtitle}")
+    ax.legend(loc="best", fontsize=8)
+    ax.grid(True, alpha=0.25)
+    fig.tight_layout()
+    path = os.path.join(out_dir, "headlock_section.png")
+    fig.savefig(path)
+    plt.close(fig)
+    return path
+
+
 def render_all(mesh, out_dir, p_info, title_prefix="Parametric Cage"):
     """Render grid.png (12 views) and closeups.png (piercing close-ups & axis sections)."""
     pd = _to_poly(mesh)

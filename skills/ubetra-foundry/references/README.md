@@ -3,7 +3,7 @@
 A standalone, 100% analytic Signed Distance Field (SDF) generator for custom 3D-printable chastity cages driven by anatomy measurements, coverage length, and piercing geometry. Zero dependency on baked base meshes or external SDF caches.
 
 ## Pipeline
-1. **Analytic Body SDF (`body.py`)**: Smooth C¹/C² `PchipInterpolator` loft across rear sleeve (superellipse with rolled slanted rim), coronal waist constriction, glans dome, optional ventral piercing trough, 3D front opening (`rounded_rect` / `stadium` / `cat_eye`), and optional ventral viewing/drain window.
+1. **Analytic Body SDF (`body.py` + `headlock.py`)**: Smooth C¹/C² `PchipInterpolator` loft across rear sleeve (superellipse with rolled slanted rim), coronal waist constriction, glans dome, optional ventral piercing trough, 3D front opening (`rounded_rect` / `stadium` / `cat_eye`), and optional ventral viewing/drain window. The waist / headlock lip is placed from `glans_length_mm` and `headlock_adjust_mm` by measuring dorsal arc length backward from the inner tip.
 2. **Piercing Engine (`piercing.py`)**:
    - Conforming smooth-ramped entry boss via gradient-gated normal offset (zero overhang fins).
    - Rim-checked gradient-gated C² compact-support smooth outer swell on blind far walls (guarantees ≥ `target_min_skin_mm` behind the entire blind bottom rim with no double ridge).
@@ -39,4 +39,10 @@ Uses the existing venv at `/workspace/toybuilder/cage/venv`:
   --out /workspace/toybuilder/cagegen/out_final --final
 ```
 
-See `schema.json` for the complete JSON input specification and `presets/` for ready-to-edit examples.
+See `schema.json` for the complete JSON input specification and `presets/` for ready-to-edit examples. Print placement without meshing:
+
+```bash
+python skills/ubetra-foundry/scripts/headlock.py --spec skills/ubetra-foundry/scripts/presets/example_frenum.json
+```
+
+Integrator notes for the two headlock controls: [`docs/HEADLOCK_CONTROLS.md`](../../../docs/HEADLOCK_CONTROLS.md).

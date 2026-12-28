@@ -24,15 +24,50 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
-from body import build_body
+from body import HeadlockPlacementError, build_body
+from headlock import format_placement_summary
 from piercing import apply_piercing
 from qa import run_qa
-from render import render_all
+from render import render_all, render_headlock_section
 from watermark import sign_exported_meshes
 
 
 def _log(msg):
     print(f"[{time.strftime('%I:%M:%S %p')}] {msg}", flush=True)
+
+
+def _piercing_headlock_note(spec, body_info, p_info):
+    """Warn when an explicit piercing station no longer sits under a moved headlock."""
+    ptype = str(p_info.get("type", "")).lower()
+    if ptype in ("", "none"):
+        return None
+    origin = p_info.get("origin")
+    if origin is None:
+        return None
+    piercing_y = float(origin[1])
+    lip_y = float(body_info.get("y_waist", 0.0))
+    piercing = spec.get("piercing") or {}
+    explicit = any(
+        piercing.get(key) is not None
+        for key in ("y_mm", "dist_from_tip_mm", "dist_from_base_mm")
+    )
+    if ptype == "frenum":
+        expected = lip_y - 3.0
+        if explicit and abs(piercing_y - expected) > 6.0:
+            return (
+                f"Frenum piercing Y {piercing_y:.2f} mm is not under the headlock lip "
+                f"at {lip_y:.2f} mm (default is lip Y minus 3 mm). "
+                "Move the piercing with the lip, or keep the explicit station on purpose."
+            )
+        return None
+    # Tip-referenced piercings stay relative to the nose; warn only if they
+    # land behind the moved lip, which would put hardware in the shaft sleeve.
+    if piercing_y < lip_y - 1.0:
+        return (
+            f"{ptype} piercing Y {piercing_y:.2f} mm is behind the headlock lip "
+            f"at {lip_y:.2f} mm. Recheck piercing placement after moving the lip."
+        )
+    return None
 
 
 def _extract_manifold_mesh(field, xs, ys, zs, h, simplify_tol=2e-3):
@@ -92,11 +127,25 @@ def main():
     name = spec.get("name", os.path.splitext(os.path.basename(args.spec))[0])
     _log(f"Building '{name}' in {mode_tag} mode (voxel={h} mm)...")
 
-    body = build_body(spec, h=h)
+    try:
+        body = build_body(spec, h=h)
+    except HeadlockPlacementError as exc:
+        print(f"Headlock placement error: {exc}", file=sys.stderr)
+        sys.exit(2)
     _log(f"Body SDF built: grid {body.shell_sdf.shape} ({time.time() - t0:.1f}s)")
+    headlock_info = body.profile_info.get("headlock") or {}
+    if headlock_info:
+        for line in format_placement_summary(headlock_info).splitlines():
+            _log(line)
 
     final_sdf, _, p_info = apply_piercing(body, spec)
     _log(f"Piercing ({p_info['type']}, {p_info['status']}) applied ({time.time() - t0:.1f}s)")
+    piercing_note = _piercing_headlock_note(spec, body.profile_info, p_info)
+    if piercing_note:
+        _log(f"Warning: {piercing_note}")
+        if headlock_info is not None:
+            headlock_info.setdefault("warnings", []).append(piercing_note)
+            body.profile_info["headlock"] = headlock_info
 
     body_info = body.profile_info
     mesh, genus = _extract_manifold_mesh(final_sdf, body.xs, body.ys, body.zs, h)
@@ -136,6 +185,12 @@ def main():
         report["build"]["files"]["grid_png"] = grid_p
         report["build"]["files"]["closeups_png"] = close_p
         _log(f"Rendered grid & closeups ({time.time() - t0:.1f}s)")
+
+    section_p = render_headlock_section(
+        mesh, args.out, body_info, title_prefix=f"{name} ({mode_tag})"
+    )
+    report["build"]["files"]["headlock_section_png"] = section_p
+    _log(f"Wrote headlock side section ({time.time() - t0:.1f}s)")
 
     report["build"]["runtime_s"] = round(time.time() - t0, 2)
     report_path = os.path.join(args.out, "report.json")

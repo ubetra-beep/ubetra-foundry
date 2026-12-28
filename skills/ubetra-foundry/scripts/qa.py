@@ -344,6 +344,7 @@ def run_qa(mesh, spec, body_info, p_info, genus=None):
         "threads_metal_ok": threads["guideline_metal_ok"] if (threads and "guideline_metal_ok" in threads) else True,
         "threads_plastic_ok": threads["guideline_plastic_ok"] if (threads and "guideline_plastic_ok" in threads) else True,
         "smooth_fillets_ok": fillets["smooth_fillets_ok"] if fillets else True,
+        "headlock_placement_ok": bool((body_info or {}).get("headlock")),
     }
 
     return {
@@ -360,6 +361,7 @@ def run_qa(mesh, spec, body_info, p_info, genus=None):
             "mass_g": masses,
         },
         "body": body_info,
+        "headlock": (body_info or {}).get("headlock"),
         "piercing": p_info,
         "wall_thickness": wall_stats,
         "blind_skin": blind_skin,

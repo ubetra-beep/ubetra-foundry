@@ -22,6 +22,18 @@ from sdf_ops import (
     sd_rounded_box_2d,
     sd_vesica_2d,
 )
+from headlock import (
+    HeadlockPlacementError,
+    MIN_CTRL_GAP_MM,
+    SLEEVE_TO_LIP_MM,
+    assert_lip_fits,
+    dorsal_arc_length_mm,
+    find_y_for_dorsal_arc,
+    fit_window,
+    glans_peak_y,
+    parse_headlock_inputs,
+    placement_report,
+)
 
 
 @dataclass
@@ -65,8 +77,14 @@ class BodyResult:
         return hits
 
 
-def _build_longitudinal_profiles(anat, shell):
-    """Build smooth C1/C2 longitudinal cross-section curves for the inner cavity."""
+def _legacy_glans_peak_y(L_in, glans_len):
+    """Previous peak station, used only for legacy waist_y_mm specs."""
+    glans_len = 24.0 if glans_len is None else float(glans_len)
+    return max(L_in - 0.60 * glans_len, L_in * 0.62)
+
+
+def _profiles_at_lip(anat, shell, y_waist, y_glans_peak):
+    """Build C1/C2 loft curves with the headlock lip and glans peak held fixed."""
     L = float(anat["coverage_length_mm"])
     wall = float(shell["wall_thickness_mm"])
     L_in = L - wall
@@ -75,15 +93,11 @@ def _build_longitudinal_profiles(anat, shell):
     shaft_h = float(anat["shaft_height_in_mm"])
     glans_w = float(anat["glans_width_in_mm"])
     glans_h = float(anat["glans_height_in_mm"])
-    glans_len = float(anat.get("glans_length_mm", min(26.0, 0.38 * L)))
 
     waist_w = float(anat.get("waist_width_in_mm", min(shaft_w * 0.72, glans_w * 0.65)))
     waist_h = float(anat.get("waist_height_in_mm", min(shaft_h * 0.90, shaft_h - 2.0)))
 
-    y_glans_peak = max(L_in - 0.60 * glans_len, L_in * 0.62)
-    y_waist = float(anat.get("waist_y_mm", max(y_glans_peak - 0.52 * glans_len, L_in * 0.44)))
-    y_sleeve_end = max(8.0, y_waist - 14.0)
-
+    y_sleeve_end = float(y_waist) - SLEEVE_TO_LIP_MM
     bend_deg = float(anat.get("downward_bend_deg", 3.0))
     bend_slope = np.tan(np.deg2rad(bend_deg))
 
@@ -131,26 +145,97 @@ def _build_longitudinal_profiles(anat, shell):
     ], dtype=np.float64)
 
     for i in range(1, len(ys_ctrl)):
-        if ys_ctrl[i] <= ys_ctrl[i - 1] + 0.5:
-            ys_ctrl[i] = ys_ctrl[i - 1] + 0.5
+        if ys_ctrl[i] <= ys_ctrl[i - 1] + MIN_CTRL_GAP_MM:
+            raise HeadlockPlacementError(
+                "Headlock / glans control stations overlap along the cage axis "
+                f"({ys_ctrl[i - 1]:.2f} mm then {ys_ctrl[i]:.2f} mm). "
+                "The generator does not silently slide those stations forward."
+            )
 
     f_hw = PchipInterpolator(ys_ctrl, hw_ctrl, extrapolate=True)
     f_ztop = PchipInterpolator(ys_ctrl, ztop_ctrl, extrapolate=True)
     f_zbot = PchipInterpolator(ys_ctrl, zbot_ctrl, extrapolate=True)
 
-    info = {
+    stations = {
         "coverage_length_mm": L,
         "inner_length_mm": L_in,
-        "y_sleeve_end": round(float(y_sleeve_end), 2),
+        "y_sleeve_end": float(y_sleeve_end),
+        "y_waist": float(y_waist),
+        "y_glans_peak": float(y_glans_peak),
+        "z_bot_rear": float(z_bot_rear),
+        "z_top_rear": float(z_top_rear),
+        "z_bot_waist": float(z_bot_waist),
+        "z_top_waist": float(z_top_waist),
+        "z_bot_glans": float(z_bot_glans),
+        "z_top_glans": float(z_top_glans),
+        "z_tip": float(z_tip_mid),
+        "ys_ctrl": ys_ctrl,
+    }
+    return f_hw, f_ztop, f_zbot, L_in, stations
+
+
+def resolve_headlock_placement(anat, shell):
+    """Resolve the headlock lip from glans length / adjustment, or legacy waist_y_mm.
+
+    Same geometry is used for draft, final, STL, 3MF, QA, and renders.
+    """
+    parsed = parse_headlock_inputs(anat, shell)
+    L_in = float(parsed["inner_tip_y_mm"])
+    coverage = float(parsed["coverage_length_mm"])
+    bend_deg = float(parsed["downward_bend_deg"])
+
+    if parsed["placement_mode"] == "legacy_waist_y":
+        y_waist = float(parsed["legacy_waist_y_mm"])
+        glans_for_peak = parsed["glans_length_mm"]
+        if glans_for_peak is None:
+            glans_for_peak = anat.get("glans_length_mm")
+        y_glans_peak = _legacy_glans_peak_y(L_in, glans_for_peak)
+        if y_glans_peak <= y_waist + 3.0:
+            y_glans_peak = glans_peak_y(y_waist, L_in)
+        assert_lip_fits(y_waist, L_in, coverage)
+        dorsal_arc = dorsal_arc_length_mm(y_waist, L_in, bend_deg)
+        parsed["glans_length_mm"] = dorsal_arc
+        parsed["target_dorsal_arc_mm"] = dorsal_arc
+    else:
+        y_lo, y_hi = fit_window(L_in)
+        y_waist, dorsal_arc = find_y_for_dorsal_arc(
+            float(parsed["target_dorsal_arc_mm"]),
+            L_in,
+            bend_deg,
+            y_lo,
+            y_hi,
+        )
+        y_glans_peak = glans_peak_y(y_waist, L_in)
+        assert_lip_fits(y_waist, L_in, coverage)
+
+    # Rebuild once so overlapping control stations still raise before meshing.
+    _profiles_at_lip(anat, shell, y_waist, y_glans_peak)
+    return placement_report(parsed, y_waist, y_glans_peak, dorsal_arc)
+
+
+def _build_longitudinal_profiles(anat, shell):
+    """Build smooth C1/C2 longitudinal cross-section curves for the inner cavity."""
+    placement = resolve_headlock_placement(anat, shell)
+    y_waist = float(placement["headlock_y_mm"])
+    y_glans_peak = float(placement["y_glans_peak_mm"])
+    f_hw, f_ztop, f_zbot, L_in, stations = _profiles_at_lip(
+        anat, shell, y_waist, y_glans_peak
+    )
+
+    info = {
+        "coverage_length_mm": stations["coverage_length_mm"],
+        "inner_length_mm": round(float(L_in), 2),
+        "y_sleeve_end": round(float(stations["y_sleeve_end"]), 2),
         "y_waist": round(float(y_waist), 2),
         "y_glans_peak": round(float(y_glans_peak), 2),
-        "z_bot_rear": round(float(z_bot_rear), 2),
-        "z_top_rear": round(float(z_top_rear), 2),
-        "z_bot_waist": round(float(z_bot_waist), 2),
-        "z_top_waist": round(float(z_top_waist), 2),
-        "z_bot_glans": round(float(z_bot_glans), 2),
-        "z_top_glans": round(float(z_top_glans), 2),
-        "z_tip": round(float(z_tip_mid), 2),
+        "z_bot_rear": round(float(stations["z_bot_rear"]), 2),
+        "z_top_rear": round(float(stations["z_top_rear"]), 2),
+        "z_bot_waist": round(float(stations["z_bot_waist"]), 2),
+        "z_top_waist": round(float(stations["z_top_waist"]), 2),
+        "z_bot_glans": round(float(stations["z_bot_glans"]), 2),
+        "z_top_glans": round(float(stations["z_top_glans"]), 2),
+        "z_tip": round(float(stations["z_tip"]), 2),
+        "headlock": placement,
     }
     return f_hw, f_ztop, f_zbot, L_in, info
 
@@ -199,7 +284,10 @@ def build_body(spec, h=0.25):
     outer = np.empty((NX, NY, NZ), dtype=np.float32)
 
     # Smooth domed nose cap radius (closes the broad glans tube cleanly with zero tip nipple)
-    dome_k = max(0.45 * float(anat.get("glans_length_mm", 24.0)), 9.0)
+    glans_for_dome = info.get("headlock", {}).get("glans_length_mm")
+    if glans_for_dome is None:
+        glans_for_dome = float(anat.get("glans_length_mm", 24.0))
+    dome_k = max(0.45 * float(glans_for_dome), 9.0)
     z_mid_rear = 0.5 * (info["z_top_rear"] + info["z_bot_rear"])
     slant_tan = np.tan(np.deg2rad(rim_slant_deg))
 

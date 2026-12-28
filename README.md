@@ -47,6 +47,8 @@ Grok Bot is the primary way to use this repository. Cursor remains available as 
    - Rear shaft entrance: 36 × 32 mm
    - Coronal neck-down: 29 × 26 mm (63° headlock)
    - Internal head: 35 × 32 mm
+   - Glans length: 25 mm (tip to corona along the top)
+   - Headlock adjustment: 0 mm (+ toward tip, − toward base)
    ```
 
 7. **Answer the provenance gate, then the intake rounds:** functional need; own-body photos; measurements; material limited to `PA12`, `PA12 S`, `316L Stainless`, `Ti-6Al-4V Titanium`; style; hardware; ring size.
@@ -97,6 +99,18 @@ python skills/ubetra-foundry/scripts/generate.py \
 
 See `skills/ubetra-foundry/scripts/schema.json` for the JSON spec and `skills/ubetra-foundry/scripts/presets/` for starter files. Custom filigree, wireframe, bent-spine, ring-lock, and modular-insert assemblies are built in the same SDF pipeline (`sdf_ops.py`).
 
+Headlock placement uses two anatomy controls, documented for app integrations in [`docs/HEADLOCK_CONTROLS.md`](docs/HEADLOCK_CONTROLS.md):
+
+- `glans_length_mm` — tip to corona along the top
+- `headlock_adjust_mm` — signed fine-tune, default 0; positive moves the lip toward the tip, negative toward the base
+
+Preview the resolved lip without meshing:
+
+```bash
+python skills/ubetra-foundry/scripts/headlock.py \
+  --spec skills/ubetra-foundry/scripts/presets/example_frenum.json
+```
+
 ### 3. Intake, then a minimal copy-paste prompt
 
 Ask the three rounds in [`docs/AGENT_INTAKE_SCRIPT.md`](docs/AGENT_INTAKE_SCRIPT.md), or run:
@@ -115,6 +129,8 @@ Use `ubetra-foundry` to design an ornate Celtic wireframe cage with a 20° downw
 - Rear shaft entrance: 36 × 32 mm
 - Coronal neck-down: 29 × 26 mm (63° headlock)
 - Internal head: 35 × 32 mm
+- Glans length: 25 mm (tip to corona along the top)
+- Headlock adjustment: 0 mm (+ toward tip, − toward base)
 ```
 
 Follow with a markup revision if needed, then an optional studio render. The skill enforces ergonomic defaults, keep-out zones, thread engagement, blind-hole skin, and 360° 6-axis QA; those rules stay out of the prompt.
@@ -141,6 +157,7 @@ NOTICE.md
 docs/PROCESS.md
 docs/EXAMPLE_PROMPTS.md
 docs/AGENT_INTAKE_SCRIPT.md
+docs/HEADLOCK_CONTROLS.md
 examples/celtic-ringed-cage/   # ringed Celtic STLs, measurements, test prompt
 hardware/optional-barrel-lock/ # optional ME/2 barrel-lock interface for later projects
 skills/README.md

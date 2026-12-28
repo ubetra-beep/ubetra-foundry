@@ -45,7 +45,12 @@
         },
         "glans_length_mm": {
           "type": "number",
-          "description": "Length of glans chamber from corona to tip (mm)."
+          "description": "Glans length measured along the top of the wearer's anatomy, from the tip back to the ridge behind the glans (corona), in mm. Places the rounded headlock lip by measuring backward from the inside of the cage front tip, following the dorsal curve when the cage bends downward. Target dorsal arc = glans_length_mm - headlock_adjust_mm. Preferred over legacy waist_y_mm."
+        },
+        "headlock_adjust_mm": {
+          "type": "number",
+          "default": 0,
+          "description": "Signed fine-tune of the headlock lip, in mm. Default 0. Positive moves the lip forward toward the tip (shortens the chamber in front of the lip). Negative moves the lip backward toward the base (lengthens that chamber). Overall coverage length and the front tip stay fixed. The generator errors if the requested position does not fit; it does not silently clamp."
         },
         "waist_width_in_mm": {
           "type": "number",
@@ -57,7 +62,7 @@
         },
         "waist_y_mm": {
           "type": "number",
-          "description": "Optional distance from rear rim to waist constriction (mm)."
+          "description": "Legacy override: distance from rear rim to waist constriction (mm). Used only when glans_length_mm is omitted. When glans_length_mm is present, waist_y_mm is ignored and a warning is recorded."
         },
         "downward_bend_deg": {
           "type": "number",
