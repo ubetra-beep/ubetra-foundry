@@ -45,7 +45,12 @@
         },
         "glans_length_mm": {
           "type": "number",
-          "description": "Length of glans chamber from corona to tip (mm)."
+          "description": "Glans length in mm from the tip back to the corona. The lip is placed that far back from the frontmost inside tip, following the overall cage bend and ignoring local corona/glans contour. On a straight cage, lip Y is approximately inside_tip_Y - glans_length_mm - headlock_adjust_mm. Credit: tdfun suggested this control. If omitted, the generator uses min(26, 0.38 * coverage_length_mm) and warns."
+        },
+        "headlock_adjust_mm": {
+          "type": "number",
+          "default": 0,
+          "description": "Signed fine-tune of the headlock lip in mm, default 0, allowed range ±6. Positive moves the lip rearward (away from the tip). Negative moves the lip forward (toward the tip). Applied after placing the lip at glans_length_mm back from the inside tip along the overall cage bend. Does not change overall cage length or the front tip."
         },
         "waist_width_in_mm": {
           "type": "number",
@@ -57,7 +62,7 @@
         },
         "waist_y_mm": {
           "type": "number",
-          "description": "Optional distance from rear rim to waist constriction (mm)."
+          "description": "Legacy override: explicit distance from the rear rim to the waist / headlock lip (mm). When present, this Y station is kept so older specs do not move. New designs should omit waist_y_mm and use glans_length_mm plus headlock_adjust_mm. The previous silent clamp at 44% of internal length is removed."
         },
         "downward_bend_deg": {
           "type": "number",

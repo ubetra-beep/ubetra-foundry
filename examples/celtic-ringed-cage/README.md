@@ -8,6 +8,8 @@ Watertight reference meshes for a ringed Celtic wireframe cage. This is the shar
 Use ubetra-foundry to design an ornate Celtic wireframe cage with a 20° downward bend, a 47.6 mm oval ball-trap ring, and a two-screw M4 security top lock (4 mm+ thread contact) for Ti-6Al-4V:
 - Coverage length: 68 mm top / 60 mm bottom
 - Rear shaft entrance: 36 × 32 mm
+- Glans length: 28 mm dorsal, tip to corona
+- Headlock adjustment: 0 mm
 - Coronal neck-down: 29 × 26 mm (63° headlock)
 - Internal head: 35 × 32 mm
 ```

@@ -26,6 +26,8 @@ Collect only the core measurements. The skill fills ergonomic defaults.
 
 - Coverage length: rear rim to nose tip. For a downward-angled ring-locked cage, give top and bottom lengths so the dorsal wall can run longer.
 - Rear shaft entrance: width × height
+- Glans length: tip-to-corona length (mm). The lip sits that far back from the inside front tip along the overall cage bend. Credit: tdfun suggested this control.
+- Headlock adjustment: signed fine-tune, default 0 mm; positive moves the lip rearward, negative toward the tip
 - Coronal neck-down: width × height, plus headlock slope when known
 - Internal head: width × height
 - Downward bend angle when the cage is curved (straight default is 3°)

@@ -8,9 +8,13 @@ Copy-paste templates for Ubetra Foundry. The skill enforces ergonomic defaults, 
 Use `ubetra-foundry` to design an ornate Celtic wireframe cage with a 20° downward bend, a 47.6 mm oval ball-trap ring, and a two-screw M4 top lock (4 mm+ thread contact) for Ti-6Al-4V:
 - Coverage length: 68 mm top / 60 mm bottom
 - Rear shaft entrance: 36 × 32 mm
+- Glans length: 28 mm dorsal, tip to corona
+- Headlock adjustment: 0 mm (positive moves the lip rearward)
 - Coronal neck-down: 29 × 26 mm (63° headlock)
 - Internal head: 35 × 32 mm
 ```
+
+Credit: tdfun suggested the glans-length headlock control.
 
 ## Prompt 2 (Markup Revision)
 
