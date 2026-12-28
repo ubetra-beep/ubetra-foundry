@@ -14,16 +14,25 @@ Ubetra Foundry is free and open-source. If you find this useful, tips are welcom
 
 *Robotic wire-extrusion and welding showcase of the ringed Celtic titanium cage — 19.5 s at 24 fps with smooth robot pacing and a continuous ~470° cinematic fly-around orbit. [Open full 24 fps MP4 (`media/celtic_v2_robot_traced_v3.mp4`)](media/celtic_v2_robot_traced_v3.mp4).*
 
-Ubetra Foundry turns a short anatomy brief into print-ready cage geometry. Agents follow [`docs/AGENT_INTAKE_SCRIPT.md`](docs/AGENT_INTAKE_SCRIPT.md) (or `skills/ubetra-foundry/scripts/intake_wizard.py`) so a first watertight build can start from a few prompts. Designs are built from a functional brief, pictures of the user's own body parts, and measurements. [`skills/ubetra-commercial-readiness/SKILL.md`](skills/ubetra-commercial-readiness/SKILL.md) checks at intake and before export whether the output is commercially safe or not product-ready because of third-party IP risk. Currently supported materials: `PA12`, `PA12 S`, `316L Stainless`, and `Ti-6Al-4V Titanium`. In two or three prompts the skill produces:
+Ubetra Foundry turns a short anatomy brief into print-ready cage geometry. Agents follow [`docs/AGENT_INTAKE_SCRIPT.md`](docs/AGENT_INTAKE_SCRIPT.md) (or `skills/ubetra-foundry/scripts/intake_wizard.py`) so a first watertight build can start from a few prompts. Designs are built from a functional brief, pictures of the user's own body parts, and measurements. [`skills/ubetra-commercial-readiness/SKILL.md`](skills/ubetra-commercial-readiness/SKILL.md) checks at intake and before export whether the output is commercially safe or not product-ready because of third-party IP risk. Currently supported materials: `PA12`, `PA12 S`, `316L Stainless`, and `Ti-6Al-4V Titanium`. Intake asks which cage type to build:
+
+| Type | What it is | Skill |
+| :--- | :--- | :--- |
+| Ringless | Cage held by a piercing lock | [`skills/ubetra-foundry-ringless/SKILL.md`](skills/ubetra-foundry-ringless/SKILL.md) |
+| Ringed | Cage plus base ring, held by the two-screw M4 top lock | [`skills/ubetra-foundry-ringed/SKILL.md`](skills/ubetra-foundry-ringed/SKILL.md) |
+| Hybrid | Inner cage, separate curved base ring with a top locking lug, and a smooth two-piece clamshell | [`skills/ubetra-foundry-hybrid/SKILL.md`](skills/ubetra-foundry-hybrid/SKILL.md) |
+
+[`skills/ubetra-foundry/SKILL.md`](skills/ubetra-foundry/SKILL.md) stays the shared entry point for intake, materials, QA, watermarking, and delivery. In two or three prompts the skills produce:
 
 - Watertight 3MF/STL parametric cages in solid, titanium filigree, or ornate Celtic wireframe
-- Ergonomic pressure-point-free base rings (numbered sizes `#0`–`#7` with inner diameters `38.1 mm`–`60.3 mm`, round, Curved/Ergo, XD, or Oval/Anatomical), with a longer dorsal wall on downward-angled cages for an anti-pinch ball gap
+- Ergonomic pressure-point-free base rings (numbered sizes `#0`–`#7` with inner diameters `38.1 mm`–`60.3 mm`, round, Curved/Ergo, XD, or Oval/Anatomical), with a longer dorsal wall on downward-angled ringed cages for an anti-pinch ball gap
 - A proven frenum-piercing lock, or a two-screw M4 security top lock with at least 4 mm straight thread engagement and at least 1.2 mm blind ceiling skin
+- A hybrid construction guide for a curved ring, locking lug, and smooth clamshell. The bundled generator does not automatically build that assembly. Reference screenshots are in [`media/hybrid/`](media/hybrid/).
 - Automated 360° 6-axis sharp-edge and dihedral-angle QA before export
-- Optional removable post-install modular addons, such as a two-piece bolted spiked clamshell with zero internal contact during installation
+- Optional removable post-install modular addons, such as a two-piece bolted spiked clamshell with zero internal contact during installation. That optional spiked addon is separate from the hybrid locking clamshell.
 - Optional barrel-lock hardware for later projects, when a user wants a barrel lock instead of a security screw: [`hardware/optional-barrel-lock/`](hardware/optional-barrel-lock/). Credit Reddit user u/newbie-sub. Source: https://www.printables.com/model/1828456-interface-and-burg-wachter-me2-models. Those assets are CC BY-NC-SA.
 
-The bundled generator is an analytic signed-distance-field pipeline. Draft meshes use 0.4 mm voxels; final meshes use 0.22 mm voxels. Each run writes a new versioned folder, a QA report, and multi-angle renders.
+The bundled generator is an analytic signed-distance-field pipeline. Draft meshes use 0.4 mm voxels; final meshes use 0.22 mm voxels. Each run writes a new versioned folder, a QA report, and multi-angle renders. Hybrid rings and clamshells are built by hand in that same pipeline.
 
 ## Quick Start (3 Prompts)
 
@@ -35,10 +44,10 @@ Grok Bot is the primary way to use this repository. Cursor remains available as 
 2. **Open a chat with Grok Bot** and paste `https://github.com/ubetra-beep/ubetra-foundry`.
 3. **Send this copy-paste setup prompt:**
 
-   > Use the Ubetra Foundry skills in https://github.com/ubetra-beep/ubetra-foundry. Read README.md, then load skills/ubetra-foundry/SKILL.md and skills/ubetra-commercial-readiness/SKILL.md, and follow docs/AGENT_INTAKE_SCRIPT.md. Save those skills so you can use them again, and keep the bundled generator scripts from skills/ubetra-foundry/scripts/ available. Do not change this repository.
+   > Use the Ubetra Foundry skills in https://github.com/ubetra-beep/ubetra-foundry. Read README.md, then load skills/ubetra-foundry/SKILL.md and skills/ubetra-commercial-readiness/SKILL.md, and follow docs/AGENT_INTAKE_SCRIPT.md. After the cage type is chosen, also load skills/ubetra-foundry-ringless/SKILL.md, skills/ubetra-foundry-ringed/SKILL.md, or skills/ubetra-foundry-hybrid/SKILL.md. Save those skills so you can use them again, and keep the bundled generator scripts from skills/ubetra-foundry/scripts/ available. Do not change this repository.
 
 4. **If Grok Bot asks to connect GitHub or grant access to the repo,** accept using the GitHub account that has collaborator access.
-5. **Confirm** that Grok Bot loaded `skills/ubetra-foundry/SKILL.md` and `skills/ubetra-commercial-readiness/SKILL.md`, and will follow `docs/AGENT_INTAKE_SCRIPT.md`.
+5. **Confirm** that Grok Bot loaded `skills/ubetra-foundry/SKILL.md` and `skills/ubetra-commercial-readiness/SKILL.md`, will follow `docs/AGENT_INTAKE_SCRIPT.md`, and will load the matching type skill after the cage type is chosen.
 6. **Start a design** by answering the 3-round intake, or paste the starter prompt from [`examples/celtic-ringed-cage/README.md`](examples/celtic-ringed-cage/README.md):
 
    ```
@@ -59,15 +68,15 @@ If Grok Bot says it cannot find the repository, the GitHub account connected to 
 
 ### 1. Install the skill
 
-Copy `skills/ubetra-foundry/` and `skills/ubetra-commercial-readiness/` into the skills directory used by your agent:
+Copy `skills/ubetra-foundry/`, `skills/ubetra-foundry-ringless/`, `skills/ubetra-foundry-ringed/`, `skills/ubetra-foundry-hybrid/`, and `skills/ubetra-commercial-readiness/` into the skills directory used by your agent:
 
 | Environment | Typical location |
 | :--- | :--- |
 | Grok Bot | The bot or project skills folder that Grok Bot loads for this workspace |
-| Cursor | `.cursor/skills/ubetra-foundry/` and `.cursor/skills/ubetra-commercial-readiness/` in the project, or the user skills directory |
+| Cursor | `.cursor/skills/ubetra-foundry/`, the three type-skill folders, and `.cursor/skills/ubetra-commercial-readiness/` in the project, or the user skills directory |
 | Other agent frameworks | Any skills root the runtime scans for `SKILL.md` with YAML front matter |
 
-The design skill name is `ubetra-foundry` (alias `parametric-chastity-cage`). The commercial-readiness skill name is `ubetra-commercial-readiness`. After install, the agent should load both `SKILL.md` files, follow [`docs/AGENT_INTAKE_SCRIPT.md`](docs/AGENT_INTAKE_SCRIPT.md), and run the bundled scripts under `skills/ubetra-foundry/scripts/`. Skill index: [`skills/README.md`](skills/README.md).
+The shared design skill name is `ubetra-foundry` (alias `parametric-chastity-cage`). The type skills are `ubetra-foundry-ringless`, `ubetra-foundry-ringed`, and `ubetra-foundry-hybrid`. The commercial-readiness skill name is `ubetra-commercial-readiness`. After install, the agent should load the shared design skill and the commercial-readiness skill, follow [`docs/AGENT_INTAKE_SCRIPT.md`](docs/AGENT_INTAKE_SCRIPT.md), load the matching type skill, and run the bundled scripts under `skills/ubetra-foundry/scripts/`. Skill index: [`skills/README.md`](skills/README.md).
 
 Copy the scripts into a fresh working folder for each project. Write outputs to a new versioned directory; do not overwrite an earlier version.
 
@@ -97,7 +106,7 @@ python skills/ubetra-foundry/scripts/generate.py \
   --out cage_v1_final --final
 ```
 
-See `skills/ubetra-foundry/scripts/schema.json` for the JSON spec and `skills/ubetra-foundry/scripts/presets/` for starter files. Custom filigree, wireframe, bent-spine, ring-lock, and modular-insert assemblies are built in the same SDF pipeline (`sdf_ops.py`).
+See `skills/ubetra-foundry/scripts/schema.json` for the JSON spec and `skills/ubetra-foundry/scripts/presets/` for starter files. Custom filigree, wireframe, bent-spine, ring-lock, and modular-insert assemblies are built in the same SDF pipeline (`sdf_ops.py`). The hybrid ring, locking lug, and clamshell are a manual construction described in [`skills/ubetra-foundry-hybrid/SKILL.md`](skills/ubetra-foundry-hybrid/SKILL.md).
 
 Headlock placement uses `anatomy.glans_length_mm` (tip-to-corona length) and `anatomy.headlock_adjust_mm` (default 0; positive moves the lip rearward). The generator starts at the frontmost inside tip and walks backward by `glans_length_mm + headlock_adjust_mm` along the overall cage bend, ignoring local corona and glans contour. On a straight cage the lip Y is approximately inside-tip Y minus glans length minus the adjustment. Overall length and the tip stay fixed. The solved station is written to `report.json` plus `section_side.png`. Credit: tdfun suggested this control. Apps that wrap the skill should collect both values, omit legacy `waist_y_mm` on new designs, and treat a placement error as a request to change the measurement rather than clamping. Intake accepts glans lengths 16–50 mm; the generator also requires `glans_length_mm + headlock_adjust_mm` of at least 14 mm and a 16 mm rear sleeve.
 
@@ -109,6 +118,8 @@ Ask the three rounds in [`docs/AGENT_INTAKE_SCRIPT.md`](docs/AGENT_INTAKE_SCRIPT
 python3 skills/ubetra-foundry/scripts/intake_wizard.py --out spec.json
 python3 skills/ubetra-foundry/scripts/intake_wizard.py \
   --non-interactive --preset celtic-ringed --out spec.json
+python3 skills/ubetra-foundry/scripts/intake_wizard.py \
+  --non-interactive --preset hybrid-clamshell --out spec.json
 ```
 
 Full templates live in [`docs/EXAMPLE_PROMPTS.md`](docs/EXAMPLE_PROMPTS.md). Prompt 1 matches the ringed Celtic example in [`examples/celtic-ringed-cage/`](examples/celtic-ringed-cage/):
@@ -129,7 +140,7 @@ Follow with a markup revision if needed, then an optional studio render. The ski
 
 The end-to-end process is in [`docs/PROCESS.md`](docs/PROCESS.md). Intake questions are scripted in [`docs/AGENT_INTAKE_SCRIPT.md`](docs/AGENT_INTAKE_SCRIPT.md):
 
-1. Commercial-readiness gate, then anatomy and ring intake
+1. Commercial-readiness gate, then cage type, anatomy, and ring intake
 2. Fast draft pass, automated QA, then the final mesh
 3. Markup-driven iteration
 4. Optional modular addons
@@ -155,9 +166,13 @@ skills/ubetra-foundry/references/README.md
 skills/ubetra-foundry/scripts/
 skills/ubetra-foundry/scripts/intake_wizard.py
 skills/ubetra-foundry/scripts/watermark.py
+skills/ubetra-foundry-ringless/SKILL.md
+skills/ubetra-foundry-ringed/SKILL.md
+skills/ubetra-foundry-hybrid/SKILL.md
 skills/ubetra-commercial-readiness/SKILL.md
 skills/ubetra-commercial-readiness/references/CHECKLIST.md
-media/                  # showcase MP4, looping WebP preview, and PNG renders
+media/                  # showcase MP4, looping WebP preview, PNG renders, and hybrid screenshots
+media/hybrid/           # hybrid assembled, multi-angle, clamshell, and cross-section screenshots
 ```
 
 ## License

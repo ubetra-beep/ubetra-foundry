@@ -1,11 +1,13 @@
 # Example prompts
 
-Copy-paste templates for Ubetra Foundry. The skill enforces ergonomic defaults, keep-out zones, thread engagement, blind-hole skin, and 360° QA. Leave those rules out of the prompt. Collect missing measurements with [`AGENT_INTAKE_SCRIPT.md`](AGENT_INTAKE_SCRIPT.md). Load [`skills/ubetra-commercial-readiness/SKILL.md`](../skills/ubetra-commercial-readiness/SKILL.md) at intake and before export. Designs come from a functional brief, own-body photos, and measurements — not from copying a commercial product. The ringed Celtic meshes for Prompt 1 live in [`examples/celtic-ringed-cage/`](../examples/celtic-ringed-cage/). Supported materials: `PA12`, `PA12 S`, `316L Stainless`, `Ti-6Al-4V Titanium`.
+Copy-paste templates for Ubetra Foundry. The skill enforces ergonomic defaults, keep-out zones, thread engagement, blind-hole skin, and 360° QA. Leave those rules out of the prompt. Collect missing measurements with [`AGENT_INTAKE_SCRIPT.md`](AGENT_INTAKE_SCRIPT.md). Load [`skills/ubetra-foundry/SKILL.md`](../skills/ubetra-foundry/SKILL.md) and [`skills/ubetra-commercial-readiness/SKILL.md`](../skills/ubetra-commercial-readiness/SKILL.md) at intake and before export. After the cage type is chosen, also load the matching type skill. Designs come from a functional brief, own-body photos, and measurements — not from copying a commercial product. The ringed Celtic meshes for Prompt 1 live in [`examples/celtic-ringed-cage/`](../examples/celtic-ringed-cage/). Supported materials: `PA12`, `PA12 S`, `316L Stainless`, `Ti-6Al-4V Titanium`.
 
 ## Prompt 1 (New Custom Cage + Ring)
 
+This prompt is a ringed cage. Load `ubetra-foundry-ringed` after the shared entry skill.
+
 ```
-Use `ubetra-foundry` to design an ornate Celtic wireframe cage with a 20° downward bend, a 47.6 mm oval ball-trap ring, and a two-screw M4 top lock (4 mm+ thread contact) for Ti-6Al-4V:
+Use `ubetra-foundry` and `ubetra-foundry-ringed` to design an ornate Celtic wireframe cage with a 20° downward bend, a 47.6 mm oval ball-trap ring, and a two-screw M4 top lock (4 mm+ thread contact) for Ti-6Al-4V:
 - Coverage length: 68 mm top / 60 mm bottom
 - Rear shaft entrance: 36 × 32 mm
 - Glans length: 28 mm dorsal, tip to corona
@@ -26,7 +28,36 @@ Revise the current cage from this markup. Keep everything I didn't mark unchange
 
 After the revision, re-verify 360° 6-axis views and dihedral angles before export.
 
+## Prompt 1b (Ringless Frenum Cage)
+
+```
+Use `ubetra-foundry` and `ubetra-foundry-ringless` to design a solid cage with a proven frenum piercing lock for PA12:
+- Coverage length: 68 mm
+- Rear shaft entrance: 36 × 32 mm
+- Glans length: 26 mm dorsal, tip to corona
+- Headlock adjustment: 0 mm
+- Coronal neck-down: 29 × 26 mm (63° headlock)
+- Internal head: 35 × 32 mm
+```
+
+## Prompt 1c (Hybrid Cage)
+
+The bundled generator does not automatically build the hybrid assembly. Follow the hybrid skill for the manual SDF construction. Screenshots of the latest revision are in [`media/hybrid/`](../media/hybrid/).
+
+```
+Use `ubetra-foundry` and `ubetra-foundry-hybrid` to design a hybrid cage for PA12:
+- Inner cages: a finished ringless filigree cage, and a matching solid cage
+- If building a new inner cage: glans length 26 mm dorsal, tip to corona; headlock adjustment 0 mm
+- Ring: #3, 47.6 mm ID, Curved / Ergo
+- Internal length: 80 mm
+- Underside ball gap: 8 mm
+- Ring-to-clamshell side gap: 3 mm
+- Smooth two-piece clamshell, no spikes
+```
+
 ## Prompt 3 (Removable Spiked Clamshell Addon)
+
+This optional post-install addon is separate from the hybrid locking clamshell.
 
 ```
 Add a removable two-piece bolted spiked clamshell around the finished cage. Install it only after the cage is seated and locked. Build the clamshell from the finished cage SDF with verified slide-in clearance and zero internal contact during installation.
@@ -41,7 +72,7 @@ Replace the bracketed protrusion depth with the requested value.
 
 ## Prompt 3b (Optional barrel lock, later projects)
 
-Use only when a later project asks for a barrel lock instead of a security screw. Leave Prompt 1 and the current ring/clamshell defaults unchanged.
+Use only when a later project asks for a barrel lock instead of a security screw. Leave Prompt 1 and the current ringed, hybrid, and optional spiked-clamshell defaults unchanged.
 
 ```
 For this later project, use the optional barrel lock instead of the default security screw.

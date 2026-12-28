@@ -14,7 +14,7 @@ Load this skill:
 2. Whenever the user uploads photos, screenshots, listings, brand or model names, or 3D files.
 3. Before signing off on a draft, a revision, or a final 3MF/STL export.
 
-Companion design skill: [`skills/ubetra-foundry/SKILL.md`](../ubetra-foundry/SKILL.md).
+Companion design skill: [`skills/ubetra-foundry/SKILL.md`](../ubetra-foundry/SKILL.md). After the cage type is chosen, also load the matching type skill: [`ubetra-foundry-ringless`](../ubetra-foundry-ringless/SKILL.md), [`ubetra-foundry-ringed`](../ubetra-foundry-ringed/SKILL.md), or [`ubetra-foundry-hybrid`](../ubetra-foundry-hybrid/SKILL.md).
 
 ## 0. Purpose and hard rule
 
