@@ -7,6 +7,7 @@
     "glans_width_in_mm": 39,
     "glans_height_in_mm": 39,
     "glans_length_mm": 25,
+    "headlock_adjust_mm": 0,
     "downward_bend_deg": 3
   },
   "piercing": {

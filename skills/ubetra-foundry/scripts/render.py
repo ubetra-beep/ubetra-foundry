@@ -261,3 +261,64 @@ def render_all(mesh, out_dir, p_info, title_prefix="Parametric Cage"):
             close_path = None
 
     return grid_path, close_path
+
+
+def render_headlock_section(mesh, out_dir, body_info, title_prefix="Parametric Cage"):
+    """Write a side-section PNG that marks the solved headlock lip for visual checks."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    headlock = (body_info or {}).get("headlock") or {}
+    path = os.path.join(out_dir, "section_side.png")
+
+    # Sample the mid-plane of the mesh so the plot follows the exported geometry.
+    bounds = np.asarray(mesh.bounds, dtype=np.float64)
+    y0, y1 = float(bounds[0, 1]), float(bounds[1, 1])
+    z0, z1 = float(bounds[0, 2]), float(bounds[1, 2])
+    ys = np.linspace(y0, y1, 420)
+    # Ray along +Z at x=0 for each Y; collect first/last hits as outer silhouette,
+    # then a second pass through the cavity is approximated from vertex slices.
+    verts = np.asarray(mesh.vertices, dtype=np.float64)
+    band = np.abs(verts[:, 0]) <= 0.85
+    slice_v = verts[band]
+
+    fig, ax = plt.subplots(figsize=(10.2, 5.4), dpi=120)
+    if len(slice_v):
+        ax.scatter(slice_v[:, 1], slice_v[:, 2], s=1.2, c="#6b7280", alpha=0.35, linewidths=0)
+
+    lip_y = headlock.get("headlock_lip_y_mm")
+    lip_z = headlock.get("headlock_lip_z_mm")
+    tip_y = headlock.get("inside_tip_y_mm")
+    band_rear = headlock.get("headlock_band_y_rear_mm")
+    band_front = headlock.get("headlock_band_y_front_mm")
+    if band_rear is not None and band_front is not None:
+        ax.axvspan(float(band_rear), float(band_front), color="#93c5fd", alpha=0.28, label="solid headlock band")
+    if lip_y is not None:
+        ax.axvline(float(lip_y), color="#1d4ed8", lw=1.6, label="headlock lip")
+        if lip_z is not None:
+            ax.plot([float(lip_y)], [float(lip_z)], "o", color="#1d4ed8", ms=7)
+    if tip_y is not None:
+        ax.axvline(float(tip_y), color="#047857", lw=1.2, ls="--", label="inside front plane")
+
+    dorsal = headlock.get("headlock_dorsal_from_tip_mm")
+    glans = headlock.get("glans_length_mm")
+    adjust = headlock.get("headlock_adjust_mm")
+    caption = (
+        f"{title_prefix} — side section (x≈0)\n"
+        f"lip Y={lip_y} mm, dorsal from inside tip={dorsal} mm, "
+        f"glans={glans} mm, adjust={adjust} mm (+adjust moves lip rearward)"
+    )
+    ax.set_title(caption, fontsize=10)
+    ax.set_xlabel("Y (mm), rear → tip")
+    ax.set_ylabel("Z (mm), dorsal up")
+    ax.set_aspect("equal", adjustable="box")
+    ax.set_xlim(y0 - 2.0, y1 + 2.0)
+    ax.set_ylim(z0 - 2.0, z1 + 2.0)
+    ax.grid(True, alpha=0.25)
+    ax.legend(loc="lower left", fontsize=8)
+    fig.tight_layout()
+    fig.savefig(path)
+    plt.close(fig)
+    return path

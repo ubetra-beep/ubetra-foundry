@@ -17,6 +17,7 @@ build/
 # Scratch mesh exports (showcase media stays tracked)
 *.stl
 *.3mf
+test_outputs_headlock/
 !examples/**/*.stl
 !examples/**/*.3mf
 

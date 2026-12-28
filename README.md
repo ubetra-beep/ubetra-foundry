@@ -45,6 +45,8 @@ Grok Bot is the primary way to use this repository. Cursor remains available as 
    Use ubetra-foundry to design an ornate Celtic wireframe cage with a 20° downward bend, a 47.6 mm oval ball-trap ring, and a two-screw M4 security top lock (4 mm+ thread contact) for Ti-6Al-4V:
    - Coverage length: 68 mm top / 60 mm bottom
    - Rear shaft entrance: 36 × 32 mm
+   - Glans length: 28 mm dorsal, tip to corona
+   - Headlock adjustment: 0 mm
    - Coronal neck-down: 29 × 26 mm (63° headlock)
    - Internal head: 35 × 32 mm
    ```
@@ -97,6 +99,8 @@ python skills/ubetra-foundry/scripts/generate.py \
 
 See `skills/ubetra-foundry/scripts/schema.json` for the JSON spec and `skills/ubetra-foundry/scripts/presets/` for starter files. Custom filigree, wireframe, bent-spine, ring-lock, and modular-insert assemblies are built in the same SDF pipeline (`sdf_ops.py`).
 
+Headlock placement uses `anatomy.glans_length_mm` (dorsal tip-to-corona length) and `anatomy.headlock_adjust_mm` (default 0; positive moves the lip rearward). The generator measures backward from the inside front tip along the dorsal curve, keeps overall length and the tip fixed, and writes the solved station to `report.json` plus `section_side.png`. Credit: tdfun suggested this control. Apps that wrap the skill should collect both values, omit legacy `waist_y_mm` on new designs, and treat a placement error as a request to change the measurement rather than clamping.
+
 ### 3. Intake, then a minimal copy-paste prompt
 
 Ask the three rounds in [`docs/AGENT_INTAKE_SCRIPT.md`](docs/AGENT_INTAKE_SCRIPT.md), or run:
@@ -113,6 +117,8 @@ Full templates live in [`docs/EXAMPLE_PROMPTS.md`](docs/EXAMPLE_PROMPTS.md). Pro
 Use `ubetra-foundry` to design an ornate Celtic wireframe cage with a 20° downward bend, a 47.6 mm oval ball-trap ring, and a two-screw M4 top lock (4 mm+ thread contact) for Ti-6Al-4V:
 - Coverage length: 68 mm top / 60 mm bottom
 - Rear shaft entrance: 36 × 32 mm
+- Glans length: 28 mm dorsal, tip to corona
+- Headlock adjustment: 0 mm
 - Coronal neck-down: 29 × 26 mm (63° headlock)
 - Internal head: 35 × 32 mm
 ```

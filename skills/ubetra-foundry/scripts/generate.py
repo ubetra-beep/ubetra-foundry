@@ -25,9 +25,10 @@ if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
 from body import build_body
+from headlock import HeadlockPlacementError, check_piercing_against_headlock
 from piercing import apply_piercing
 from qa import run_qa
-from render import render_all
+from render import render_all, render_headlock_section
 from watermark import sign_exported_meshes
 
 
@@ -92,13 +93,38 @@ def main():
     name = spec.get("name", os.path.splitext(os.path.basename(args.spec))[0])
     _log(f"Building '{name}' in {mode_tag} mode (voxel={h} mm)...")
 
-    body = build_body(spec, h=h)
+    try:
+        body = build_body(spec, h=h)
+    except (HeadlockPlacementError, ValueError) as exc:
+        _log(f"HEADLOCK ERROR: {exc}")
+        raise SystemExit(2) from exc
     _log(f"Body SDF built: grid {body.shell_sdf.shape} ({time.time() - t0:.1f}s)")
+
+    body_info = body.profile_info
+    headlock = body_info.get("headlock") or {}
+    if headlock:
+        _log(
+            "Headlock lip: "
+            f"Y={headlock.get('headlock_lip_y_mm')} mm, "
+            f"dorsal {headlock.get('headlock_dorsal_from_tip_mm')} mm back from inside tip, "
+            f"glans={headlock.get('glans_length_mm')} mm, "
+            f"adjust={headlock.get('headlock_adjust_mm')} mm "
+            f"(+adjust moves the lip rearward)"
+        )
+        for warning in headlock.get("warnings") or []:
+            _log(f"  HEADLOCK WARNING: {warning}")
+        try:
+            piercing_fit = check_piercing_against_headlock(spec, headlock)
+        except HeadlockPlacementError as exc:
+            _log(f"HEADLOCK ERROR: {exc}")
+            raise SystemExit(2) from exc
+        for warning in piercing_fit.get("warnings") or []:
+            _log(f"  PIERCING WARNING: {warning}")
+        headlock["piercing"] = piercing_fit
+        body_info["headlock"] = headlock
 
     final_sdf, _, p_info = apply_piercing(body, spec)
     _log(f"Piercing ({p_info['type']}, {p_info['status']}) applied ({time.time() - t0:.1f}s)")
-
-    body_info = body.profile_info
     mesh, genus = _extract_manifold_mesh(final_sdf, body.xs, body.ys, body.zs, h)
     del body, final_sdf
     gc.collect()
@@ -135,7 +161,9 @@ def main():
         grid_p, close_p = render_all(mesh, args.out, p_info, title_prefix=f"{name} ({mode_tag})")
         report["build"]["files"]["grid_png"] = grid_p
         report["build"]["files"]["closeups_png"] = close_p
-        _log(f"Rendered grid & closeups ({time.time() - t0:.1f}s)")
+        section_p = render_headlock_section(mesh, args.out, body_info, title_prefix=f"{name} ({mode_tag})")
+        report["build"]["files"]["section_side_png"] = section_p
+        _log(f"Rendered grid, closeups, and headlock side section ({time.time() - t0:.1f}s)")
 
     report["build"]["runtime_s"] = round(time.time() - t0, 2)
     report_path = os.path.join(args.out, "report.json")
