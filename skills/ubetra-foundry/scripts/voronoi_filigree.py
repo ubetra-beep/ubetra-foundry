@@ -12,16 +12,18 @@ re-distancing is never used to rebuild the SDF.
 CLI:
   python voronoi_filigree.py --preset pa12s_vapor --demo-shell --quality smoke --out run_dir
   python voronoi_filigree.py --preset titanium_dmls --sdf-npz envelope.npz --out run_dir
+  python voronoi_filigree.py --preset titanium_dmls_light --demo-shell --quality draft --out run_dir
   python voronoi_filigree.py --preset pa12s_vapor --mesh solid_shell.stl --out run_dir
 """
 from __future__ import annotations
 
 import argparse
+import gc
 import json
 import os
 import sys
 import time
-from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 import trimesh
@@ -42,9 +44,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
-from sdf_ops import smax, smin, smootherstep  # noqa: E402
+from sdf_ops import iround, smax, smin, smootherstep  # noqa: E402
 from voronoi_presets import get_preset, list_presets, resolve_preset_name  # noqa: E402
-from voronoi_qa import run_voronoi_qa  # noqa: E402
+from voronoi_qa import classify_air_regions, run_voronoi_qa  # noqa: E402
 from watermark import sign_exported_meshes  # noqa: E402
 
 try:
@@ -53,12 +55,28 @@ except ImportError:  # pragma: no cover
     mf = None
 
 
+_ENVELOPE_FIELDS = (
+    "outer_sdf",
+    "cavity_sdf",
+    "shell_sdf",
+    "opening_sdf",
+    "keepout_sdf",
+    "spacing_grade_sdf",
+)
+
+
 def _log(msg: str) -> None:
     print(f"[{time.strftime('%I:%M:%S %p')}] {msg}", flush=True)
 
 
 def _as_f32(arr: np.ndarray) -> np.ndarray:
     return np.asarray(arr, dtype=np.float32)
+
+
+def _release(*objs: Any) -> None:
+    for obj in objs:
+        del obj
+    gc.collect()
 
 
 def make_grid(bounds_min: Sequence[float], bounds_max: Sequence[float], grid_mm: float):
@@ -74,12 +92,70 @@ def ellipsoid_sdf(x, y, z, rx, ry, rz, cx=0.0, cy=0.0, cz=0.0):
     return ((k0 - 1.0) * min(rx, ry, rz)).astype(np.float32)
 
 
+def _closed_shell(outer: np.ndarray, cavity: np.ndarray) -> np.ndarray:
+    return np.maximum(outer, -cavity).astype(np.float32)
+
+
+def _looks_like_cut_sdf(opening: Optional[np.ndarray]) -> bool:
+    if opening is None:
+        return False
+    return bool(float(np.min(opening)) < -0.05 and float(np.max(opening)) > 0.05)
+
+
+def opening_field_from_shell(
+    shell: np.ndarray,
+    outer: np.ndarray,
+    cavity: np.ndarray,
+    existing: Optional[np.ndarray] = None,
+) -> np.ndarray:
+    """Keep a fade field that stays positive in remaining wall and negative in cuts.
+
+    ``closed - shell`` is ~0 on the remaining wall, so it must not replace an
+    analytic opening distance. Cut voxels are forced negative so rims still fade.
+    """
+    closed = _closed_shell(outer, cavity)
+    cut_amount = np.maximum(np.asarray(shell, dtype=np.float32) - closed, 0.0).astype(np.float32)
+    if existing is None:
+        # No analytic cut: remaining wall stays mildly positive, cuts go negative.
+        derived = np.where(cut_amount > 0.02, -cut_amount, 1.0).astype(np.float32)
+        return derived
+    out = np.asarray(existing, dtype=np.float32).copy()
+    cut = cut_amount > 0.02
+    if np.any(cut):
+        out[cut] = np.minimum(out[cut], -cut_amount[cut])
+    return out
+
+
+def reconstruct_shell_sdf(env: Dict[str, Any], fillet_mm: float = 0.0) -> np.ndarray:
+    """Rebuild the opened shell without dropping pre-cut nose or rear openings."""
+    outer = env["outer_sdf"]
+    cavity = env["cavity_sdf"]
+    closed = _closed_shell(outer, cavity)
+    shell = closed
+    prior = env.get("shell_sdf")
+    if prior is not None:
+        # Keep any voxel the original shell already opened.
+        shell = np.maximum(shell, np.asarray(prior, dtype=np.float32)).astype(np.float32)
+    opening = env.get("opening_sdf")
+    if _looks_like_cut_sdf(opening):
+        cut = np.asarray(opening, dtype=np.float32)
+        if fillet_mm > 1e-4:
+            shell = iround(shell.astype(np.float64), -cut.astype(np.float64), float(fillet_mm)).astype(
+                np.float32
+            )
+        else:
+            shell = np.maximum(shell, -cut).astype(np.float32)
+    env["opening_sdf"] = opening_field_from_shell(shell, outer, cavity, opening)
+    return shell
+
+
 def make_demo_envelope(
     grid_mm: float = 0.36,
     wall_mm: float = 2.20,
     radii: Tuple[float, float, float] = (8.6, 15.0, 7.6),
     pad_mm: float = 3.2,
     rear_cut_y_mm: Optional[float] = None,
+    nose_slot: bool = True,
 ) -> Dict[str, Any]:
     """Small synthetic hollow shell used by smoke tests and the CLI demo.
 
@@ -98,12 +174,24 @@ def make_demo_envelope(
     cavity = ellipsoid_sdf(
         X, Y, Z, max(rx - wall_mm, 1.2), max(ry - wall_mm, 1.2), max(rz - wall_mm, 1.2), cy=cy
     )
-    opening = (Y - float(rear_cut_y_mm)).astype(np.float32)
-    shell = np.maximum(outer, -cavity).astype(np.float32)
-    shell = np.maximum(shell, -opening).astype(np.float32)
+    rear = (Y - float(rear_cut_y_mm)).astype(np.float32)
+    opening = rear
+    nose_cut = None
+    if nose_slot:
+        y_slot = cy + ry - 3.4
+        nose_cut = np.maximum(
+            np.sqrt((X / 3.4) ** 2 + ((Y - y_slot) / 2.2) ** 2 + ((Z + rz * 0.35) / 1.8) ** 2) - 1.0,
+            -(Y - (y_slot - 2.6)),
+        ).astype(np.float32)
+        opening = np.minimum(opening, nose_cut).astype(np.float32)
+    fillet = min(0.55, 0.40 * float(wall_mm))
+    shell = _closed_shell(outer, cavity)
+    shell = iround(shell.astype(np.float64), -rear.astype(np.float64), fillet).astype(np.float32)
+    if nose_cut is not None:
+        shell = iround(shell.astype(np.float64), -nose_cut.astype(np.float64), fillet).astype(np.float32)
     # Keep-out boss on the +X wall, away from the rear rim.
     boss = np.sqrt((X - (rx - 0.2)) ** 2 + (Y - (cy + 2.0)) ** 2 + (Z - 0.0) ** 2) - 2.3
-    return {
+    env = {
         "xs": xs.astype(np.float32),
         "ys": ys.astype(np.float32),
         "zs": zs.astype(np.float32),
@@ -114,7 +202,11 @@ def make_demo_envelope(
         "opening_sdf": _as_f32(opening),
         "keepout_sdf": _as_f32(boss),
         "wall_mm": float(wall_mm),
+        "nose_slot_center_mm": [0.0, float(cy + ry - 3.4), float(-rz * 0.35)] if nose_slot else None,
     }
+    env["opening_sdf"] = opening_field_from_shell(env["shell_sdf"], env["outer_sdf"], env["cavity_sdf"], opening)
+    _release(X, Y, Z, outer, cavity, rear, nose_cut, boss)
+    return env
 
 
 def cubic_resample(
@@ -135,7 +227,7 @@ def cubic_resample(
         and np.allclose(src_zs, dst_zs)
     ):
         return src.copy()
-    filtered = spline_filter(src, order=3)
+    filtered = spline_filter(src, order=3, output=np.float32)
     hx = float(src_xs[1] - src_xs[0]) if len(src_xs) > 1 else 1.0
     hy = float(src_ys[1] - src_ys[0]) if len(src_ys) > 1 else 1.0
     hz = float(src_zs[1] - src_zs[0]) if len(src_zs) > 1 else 1.0
@@ -146,28 +238,37 @@ def cubic_resample(
     for i, x in enumerate(dst_xs):
         ci = np.full_like(jj, (x - src_xs[0]) / hx)
         out[i] = map_coordinates(filtered, [ci, jj, kk], order=3, mode="nearest", prefilter=False)
+    del filtered, jj, kk, cj, ck
     return out
 
 
 def resample_envelope(env: Dict[str, Any], grid_mm: float, pad_mm: float = 2.4) -> Dict[str, Any]:
+    del pad_mm
     src_h = float(env["grid_mm"])
     if abs(src_h - grid_mm) < 1e-9:
+        if "shell_sdf" not in env or env["shell_sdf"] is None:
+            env["shell_sdf"] = reconstruct_shell_sdf(env)
         return env
     xs0, ys0, zs0 = env["xs"], env["ys"], env["zs"]
     bounds_min = (float(xs0[0]), float(ys0[0]), float(zs0[0]))
     bounds_max = (float(xs0[-1]), float(ys0[-1]), float(zs0[-1]))
     xs, ys, zs = make_grid(bounds_min, bounds_max, grid_mm)
-    out = {
+    out: Dict[str, Any] = {
         "xs": xs.astype(np.float32),
         "ys": ys.astype(np.float32),
         "zs": zs.astype(np.float32),
         "grid_mm": float(grid_mm),
     }
-    for key in ("outer_sdf", "cavity_sdf", "shell_sdf", "opening_sdf", "keepout_sdf"):
+    for key in _ENVELOPE_FIELDS:
         if key in env and env[key] is not None:
             out[key] = cubic_resample(env[key], xs0, ys0, zs0, xs, ys, zs)
-    if "shell_sdf" not in out:
-        out["shell_sdf"] = np.maximum(out["outer_sdf"], -out["cavity_sdf"]).astype(np.float32)
+            env[key] = None
+    for key in ("wall_mm", "nose_slot_center_mm", "bores", "spacing_regions"):
+        if key in env:
+            out[key] = env[key]
+    if "shell_sdf" not in out or out["shell_sdf"] is None:
+        out["shell_sdf"] = reconstruct_shell_sdf(out)
+    gc.collect()
     return out
 
 
@@ -186,6 +287,7 @@ def envelope_from_mesh(mesh: trimesh.Trimesh, grid_mm: float, pad_mm: float = 3.
     pts = np.column_stack([X.ravel(), Y.ravel(), Z.ravel()])
     # trimesh signed distance is negative inside the solid, matching Foundry.
     shell = mesh.nearest.signed_distance(pts).astype(np.float32).reshape(X.shape)
+    del pts, X, Y, Z
     air = shell >= 0.0
     labeled, n_comp = label(air, structure=np.ones((3, 3, 3), dtype=bool))
     boundary = np.zeros(air.shape, dtype=bool)
@@ -195,6 +297,7 @@ def envelope_from_mesh(mesh: trimesh.Trimesh, grid_mm: float, pad_mm: float = 3.
     exterior_ids = set(int(v) for v in np.unique(labeled[boundary & air]) if v > 0)
     exterior = np.isin(labeled, list(exterior_ids)) if exterior_ids else np.zeros_like(air)
     cavity_air = air & ~exterior
+    del labeled, air
     # Continuous proxies: mesh SDF is distance to the nearest shell surface.
     outer = shell.copy()
     cavity = shell.copy()
@@ -214,7 +317,9 @@ def envelope_from_mesh(mesh: trimesh.Trimesh, grid_mm: float, pad_mm: float = 3.
             # Continuous fade field from a smoothed lip occupancy, not a rebuilt SDF.
             occ = gaussian_filter(lip.astype(np.float32), sigma=max(1.0, 0.8 / grid_mm))
             opening = (0.55 - occ).astype(np.float32)
-    return {
+            del occ
+        del near_ext, lip
+    env = {
         "xs": xs.astype(np.float32),
         "ys": ys.astype(np.float32),
         "zs": zs.astype(np.float32),
@@ -225,19 +330,30 @@ def envelope_from_mesh(mesh: trimesh.Trimesh, grid_mm: float, pad_mm: float = 3.
         "opening_sdf": _as_f32(opening),
         "keepout_sdf": None,
     }
+    env["opening_sdf"] = opening_field_from_shell(
+        env["shell_sdf"], env["outer_sdf"], env["cavity_sdf"], env["opening_sdf"]
+    )
+    _release(exterior, cavity_air, outer, cavity, opening)
+    return env
 
 
-def _smooth_base_fields(env: Dict[str, Any], sigma_mm: float) -> None:
+def _smooth_base_fields(env: Dict[str, Any], sigma_mm: float, fillet_mm: float = 0.0) -> None:
     h = float(env["grid_mm"])
-    if sigma_mm <= 1e-6:
-        return
-    sig = float(sigma_mm) / h
-    env["outer_sdf"] = gaussian_filter(env["outer_sdf"], sigma=sig).astype(np.float32)
-    env["cavity_sdf"] = gaussian_filter(env["cavity_sdf"], sigma=sig).astype(np.float32)
-    env["shell_sdf"] = np.maximum(env["outer_sdf"], -env["cavity_sdf"]).astype(np.float32)
-    if env.get("opening_sdf") is not None:
-        # Keep analytic openings sharp; only lightly polish occupancy-style fields.
-        pass
+    prior_shell = None if env.get("shell_sdf") is None else np.asarray(env["shell_sdf"], dtype=np.float32)
+    if sigma_mm > 1e-6:
+        sig = float(sigma_mm) / h
+        env["outer_sdf"] = gaussian_filter(env["outer_sdf"], sigma=sig).astype(np.float32)
+        env["cavity_sdf"] = gaussian_filter(env["cavity_sdf"], sigma=sig).astype(np.float32)
+        if prior_shell is not None:
+            prior_shell = gaussian_filter(prior_shell, sigma=sig).astype(np.float32)
+        if env.get("opening_sdf") is not None:
+            # Keep analytic openings continuous; only lightly polish the fade field.
+            env["opening_sdf"] = gaussian_filter(
+                env["opening_sdf"], sigma=max(0.35 * sig, 0.0)
+            ).astype(np.float32)
+    if prior_shell is not None:
+        env["shell_sdf"] = prior_shell
+    env["shell_sdf"] = reconstruct_shell_sdf(env, fillet_mm=fillet_mm)
 
 
 def _sample_points(xs, ys, zs, mask: np.ndarray) -> np.ndarray:
@@ -245,6 +361,56 @@ def _sample_points(xs, ys, zs, mask: np.ndarray) -> np.ndarray:
     if len(ii) == 0:
         return np.empty((0, 3), dtype=np.float32)
     return np.column_stack([xs[ii], ys[jj], zs[kk]]).astype(np.float32)
+
+
+def _interp(field, xs, ys, zs, h, pts: np.ndarray) -> np.ndarray:
+    ci = (pts[:, 0] - xs[0]) / h
+    cj = (pts[:, 1] - ys[0]) / h
+    ck = (pts[:, 2] - zs[0]) / h
+    return map_coordinates(field, [ci, cj, ck], order=1, mode="nearest")
+
+
+def local_site_spacing(
+    pts: np.ndarray,
+    env: Dict[str, Any],
+    preset: Dict[str, Any],
+) -> np.ndarray:
+    """Uniform spacing, or a graded blend toward fine spacing near rims / pressure zones."""
+    L = float(preset["cell_spacing_mm"])
+    Lf = float(preset.get("cell_spacing_fine_mm", L))
+    n = len(pts)
+    if n == 0:
+        return np.empty((0,), dtype=np.float32)
+    graded = bool(preset.get("graded_spacing")) or env.get("spacing_grade_sdf") is not None or env.get(
+        "spacing_regions"
+    )
+    if (not graded) or abs(L - Lf) < 1e-6:
+        return np.full(n, L, dtype=np.float32)
+
+    xs, ys, zs = env["xs"], env["ys"], env["zs"]
+    h = float(env["grid_mm"])
+    grade = np.zeros(n, dtype=np.float32)
+    opening = env.get("opening_sdf")
+    if opening is not None:
+        d_open = _interp(opening, xs, ys, zs, h, pts)
+        fade = max(float(preset.get("rim_fade_end_mm", 2.4)) * 1.6, 1e-3)
+        grade = np.maximum(grade, 1.0 - np.clip(d_open / fade, 0.0, 1.0))
+    thickness = _interp(env["cavity_sdf"], xs, ys, zs, h, pts) - _interp(
+        env["outer_sdf"], xs, ys, zs, h, pts
+    )
+    t_ref = float(preset.get("wall_thickness_mm", 1.9))
+    grade = np.maximum(grade, np.clip((1.12 * t_ref - thickness) / max(0.45 * t_ref, 1e-3), 0.0, 1.0))
+    grade_sdf = env.get("spacing_grade_sdf")
+    if grade_sdf is not None:
+        g = _interp(grade_sdf, xs, ys, zs, h, pts)
+        # Negative or subunit values mark fine-spacing regions.
+        grade = np.maximum(grade, np.clip(1.0 - g, 0.0, 1.0) if float(np.nanmax(g)) > 1.5 else np.clip(g, 0.0, 1.0))
+    for region in env.get("spacing_regions") or []:
+        centre = np.asarray(region.get("center_mm", region.get("origin_mm", [0, 0, 0])), dtype=np.float32)
+        radius = float(region.get("radius_mm", 6.0))
+        dist = np.linalg.norm(pts - centre[None, :], axis=1)
+        grade = np.maximum(grade, np.clip(1.0 - dist / max(radius, 1e-3), 0.0, 1.0))
+    return (L * (1.0 - grade) + Lf * grade).astype(np.float32)
 
 
 def generate_sites(
@@ -258,7 +424,6 @@ def generate_sites(
     outer, cavity, shell = env["outer_sdf"], env["cavity_sdf"], env["shell_sdf"]
     opening = env.get("opening_sdf")
     keepout = env.get("keepout_sdf")
-    L = float(preset["cell_spacing_mm"])
     prune = float(preset["rim_prune_mm"])
     keep_prune = float(preset["keepout_prune_mm"])
 
@@ -278,6 +443,7 @@ def generate_sites(
         if keepout is not None:
             cand_mask &= keepout >= 0.5 * keep_prune
     cand = _sample_points(xs, ys, zs, cand_mask)
+    del wall, mid, cand_mask
     if len(cand) == 0:
         raise RuntimeError("No wall voxels available for Voronoi site generation.")
 
@@ -287,21 +453,27 @@ def generate_sites(
         pick = rng.choice(len(cand), size=max_cand, replace=False)
         cand = cand[pick]
 
+    cand_L = local_site_spacing(cand, env, preset)
     order = rng.permutation(len(cand))
     sites: List[np.ndarray] = []
+    site_L_list: List[float] = []
     tree = None
-    min_d = L * float(preset["poisson_scale"])
+    scale = float(preset["poisson_scale"])
     for idx in order:
         p = cand[idx]
+        lp = float(cand_L[idx])
         if tree is not None:
-            dist, _ = tree.query(p, k=1)
-            if dist < min_d:
+            dist, nn = tree.query(p, k=1)
+            other_L = site_L_list[int(nn)] if site_L_list else lp
+            if dist < scale * 0.5 * (lp + other_L):
                 continue
         sites.append(p)
+        site_L_list.append(lp)
         if len(sites) % 32 == 0 or tree is None:
             tree = cKDTree(np.asarray(sites, dtype=np.float32))
     if not sites:
         sites = [cand[int(rng.integers(0, len(cand)))]]
+        site_L_list = [float(cand_L[0])]
     sites_arr = np.asarray(sites, dtype=np.float32)
 
     lloyd_n = int(preset["lloyd_iterations"])
@@ -327,25 +499,19 @@ def generate_sites(
     sites_arr = sites_arr[keep]
     if len(sites_arr) < 8:
         raise RuntimeError(f"Too few Voronoi sites after rim/keep-out pruning ({len(sites_arr)}).")
-    site_L = np.full(len(sites_arr), L, dtype=np.float32)
+    site_L = local_site_spacing(sites_arr, env, preset)
+    del cand, cand_L, cand_tree
     return sites_arr, site_L
-
-
-def _interp(field, xs, ys, zs, h, pts: np.ndarray) -> np.ndarray:
-    ci = (pts[:, 0] - xs[0]) / h
-    cj = (pts[:, 1] - ys[0]) / h
-    ck = (pts[:, 2] - zs[0]) / h
-    return map_coordinates(field, [ci, cj, ck], order=1, mode="nearest")
 
 
 def evaluate_voronoi_field(
     env: Dict[str, Any],
     sites: np.ndarray,
     preset: Dict[str, Any],
+    site_L: Optional[np.ndarray] = None,
 ) -> np.ndarray:
     """Evaluate the smooth open-cell Voronoi SDF and fade it to solid at rims."""
     xs, ys, zs = env["xs"], env["ys"], env["zs"]
-    h = float(env["grid_mm"])
     outer, cavity, shell = env["outer_sdf"], env["cavity_sdf"], env["shell_sdf"]
     opening = env.get("opening_sdf")
     keepout = env.get("keepout_sdf")
@@ -358,10 +524,11 @@ def evaluate_voronoi_field(
     fade_span = max(fade1 - fade0, 1e-3)
     k_nn = int(min(preset["site_k_neighbors"], len(sites)))
     tree = cKDTree(sites)
+    if site_L is None:
+        site_L = np.full(len(sites), L, dtype=np.float32)
 
     field = np.full(shell.shape, 5.0, dtype=np.float32)
     active = shell <= 2.4
-    lip = float(preset["lip_bead_mm"])
 
     chunk = 12 if preset.get("quality") != "smoke" else 8
     for i0 in range(0, nx, chunk):
@@ -409,24 +576,119 @@ def evaluate_voronoi_field(
         if opening is not None:
             w_rim *= smootherstep((opening[gi, aj, ak] - fade0) / fade_span)
         if keepout is not None:
-            k0 = float(preset["keepout_fade_mm"]) * 0.45
+            # Fade starts at the keep-out surface so bosses stay tight.
             k1 = float(preset["keepout_fade_mm"])
-            w_rim *= smootherstep((keepout[gi, aj, ak] - k0) / max(k1 - k0, 1e-3))
+            w_rim *= smootherstep(keepout[gi, aj, ak] / max(k1, 1e-3))
         d_vor = d_vor * w_rim + (-3.0) * (1.0 - w_rim)
 
         f_fil = smax(shell[gi, aj, ak], d_vor, k_env)
-        if opening is not None and lip > 1e-4:
-            d_lip = np.maximum(opening[gi, aj, ak] - (fade0 + 0.6), shell[gi, aj, ak] - lip)
-            f_fil = smin(f_fil, d_lip, 0.40)
         if keepout is not None:
-            solid_boss = smax(keepout[gi, aj, ak], shell[gi, aj, ak], 0.45)
-            f_fil = smin(f_fil, solid_boss, 0.55)
+            solid_boss = np.maximum(keepout[gi, aj, ak], shell[gi, aj, ak])
+            f_fil = smin(f_fil, solid_boss, 0.28)
         field[gi, aj, ak] = f_fil.astype(np.float32)
+        del query, pts, hm, hs, d_vor, f_fil
 
     # Restore a solid envelope outside the active band so marching cubes closes.
     far = ~active
     field[far] = np.maximum(field[far], shell[far])
+    del active, far, tree
     return field
+
+
+def _unit(vec: Sequence[float]) -> np.ndarray:
+    v = np.asarray(vec, dtype=np.float64)
+    n = float(np.linalg.norm(v))
+    if n < 1e-9:
+        return np.array([0.0, 1.0, 0.0], dtype=np.float64)
+    return v / n
+
+
+def cylinder_cut_sdf(
+    X: np.ndarray,
+    Y: np.ndarray,
+    Z: np.ndarray,
+    origin: Sequence[float],
+    axis: Sequence[float],
+    radius: float,
+    length: Optional[float] = None,
+) -> np.ndarray:
+    """Signed distance to a cylinder. Negative inside the bore."""
+    ax = _unit(axis)
+    ox, oy, oz = (float(v) for v in origin)
+    rx = X - ox
+    ry = Y - oy
+    rz = Z - oz
+    axial = rx * ax[0] + ry * ax[1] + rz * ax[2]
+    px = rx - axial * ax[0]
+    py = ry - axial * ax[1]
+    pz = rz - axial * ax[2]
+    radial = np.sqrt(px * px + py * py + pz * pz) - float(radius)
+    if length is None:
+        return radial.astype(np.float32)
+    half = 0.5 * float(length)
+    axial_d = np.abs(axial - half) - half
+    outside = np.sqrt(np.maximum(radial, 0.0) ** 2 + np.maximum(axial_d, 0.0) ** 2)
+    inside = np.minimum(np.maximum(radial, axial_d), 0.0)
+    return (outside + inside).astype(np.float32)
+
+
+def apply_bore_cuts(
+    field: np.ndarray,
+    env: Dict[str, Any],
+    bores: Sequence[Dict[str, Any]],
+    default_fillet_mm: float = 0.22,
+) -> np.ndarray:
+    """Subtract fastener / lock bores with optional counterbore or pocket."""
+    if not bores:
+        return field
+    xs, ys, zs = env["xs"], env["ys"], env["zs"]
+    X, Y, Z = np.meshgrid(xs, ys, zs, indexing="ij")
+    out = np.asarray(field, dtype=np.float32)
+    for bore in bores:
+        origin = bore.get("origin_mm", bore.get("origin", [0.0, 0.0, 0.0]))
+        axis = bore.get("axis", [0.0, 0.0, 1.0])
+        diameter = float(bore.get("diameter_mm", bore.get("bore_diameter_mm", 3.3)))
+        length = bore.get("length_mm", bore.get("depth_mm"))
+        hole = cylinder_cut_sdf(X, Y, Z, origin, axis, 0.5 * diameter, None if length is None else float(length))
+        cb_d = bore.get("counterbore_diameter_mm", bore.get("pocket_diameter_mm"))
+        cb_depth = bore.get("counterbore_depth_mm", bore.get("pocket_depth_mm"))
+        if cb_d is not None and cb_depth is not None:
+            counter = cylinder_cut_sdf(X, Y, Z, origin, axis, 0.5 * float(cb_d), float(cb_depth))
+            hole = np.minimum(hole, counter).astype(np.float32)
+        fillet = float(bore.get("fillet_mm", default_fillet_mm))
+        if fillet > 1e-4:
+            out = iround(out.astype(np.float64), -hole.astype(np.float64), fillet).astype(np.float32)
+        else:
+            out = np.maximum(out, -hole).astype(np.float32)
+        del hole
+    del X, Y, Z
+    return out
+
+
+def round_opening_rims(field: np.ndarray, env: Dict[str, Any], preset: Dict[str, Any]) -> np.ndarray:
+    """Symmetric bullnose fillet on nose and rear rims. No proud bead."""
+    r = float(preset.get("rim_round_mm", 0.0))
+    if r <= 1e-4:
+        return field
+    shell = env["shell_sdf"]
+    opening = env.get("opening_sdf")
+    out = np.asarray(field, dtype=np.float32)
+    # Round the intersection of the lattice with the opened envelope so both
+    # the inner and outer edges of each rim receive the same fillet.
+    out = iround(out.astype(np.float64), np.asarray(shell, dtype=np.float64), r).astype(np.float32)
+    if _looks_like_cut_sdf(opening):
+        out = iround(out.astype(np.float64), -np.asarray(opening, dtype=np.float64), r).astype(np.float32)
+    thicken = float(preset.get("rim_wall_thicken_mm", 0.0))
+    if thicken > 1e-4 and opening is not None:
+        fade1 = max(float(preset.get("rim_fade_end_mm", 2.4)), 1e-3)
+        w = 1.0 - smootherstep(np.asarray(opening, dtype=np.float32) / fade1)
+        thickened = out - (thicken * w).astype(np.float32)
+        # Stay flush with the outer and inner skins: thickening must not grow a lip.
+        skin = np.maximum(env["outer_sdf"], -env["cavity_sdf"]).astype(np.float32)
+        out = np.maximum(thickened, skin).astype(np.float32)
+        # Re-open the cuts so thickening cannot seal the nose or entrance.
+        out = np.maximum(out, np.asarray(shell, dtype=np.float32))
+    return out
 
 
 def fill_shallow_dimples(
@@ -443,33 +705,37 @@ def fill_shallow_dimples(
     amp = 0.70 * min_blind
     sig = max(0.55 * min_blind, 1.4 * h)
 
-    air = field >= 0.0
-    wall = (outer < -0.05) & (cavity > 0.05)
-    if opening is not None:
-        wall &= opening > 0.30
-    if keepout is not None:
-        wall &= keepout > 0.30
-    band = air & wall
+    regions = classify_air_regions(
+        field,
+        outer,
+        cavity,
+        opening_sdf=opening,
+        keepout_sdf=keepout,
+        rim_exclude_mm=float(preset.get("rim_fade_start_mm", 0.8)),
+    )
+    air = regions["air"]
+    band = regions["wall_air"]
     labeled, n_comp = label(band, structure=np.ones((3, 3, 3), dtype=bool))
     if n_comp == 0:
         return field, []
     edt = distance_transform_edt(air).astype(np.float32) * h
 
-    def _touches(mask):
-        dil = binary_dilation(mask, iterations=2)
+    def _touches1(mask):
+        dil = binary_dilation(mask, iterations=1)
         hit = np.zeros(n_comp + 1, dtype=bool)
         hit[np.unique(labeled[dil])] = True
         return hit
 
-    te = _touches(air & (outer > 0.05))
-    tc = _touches(air & (cavity < -0.05))
-    peaks = air & wall & (edt >= 0.12)
+    te = _touches1(regions["exterior"] | regions["opening_air"])
+    tc = _touches1(regions["cavity_air"])
+    peaks = band & (edt >= 0.12)
     mx = maximum_filter(edt, size=3)
     peaks &= edt >= (mx - 1e-4)
 
     filled = []
     out = field.copy()
     xs, ys, zs = env["xs"], env["ys"], env["zs"]
+    neck_inset = max(0.12, 0.55 * h)
     for pid in np.unique(labeled[peaks]):
         if pid == 0:
             continue
@@ -478,7 +744,10 @@ def fill_shallow_dimples(
         mask = (labeled == pid) & peaks
         if not np.any(mask):
             continue
-        diam = float(2.0 * edt[mask].max())
+        component = labeled == pid
+        core = component & (outer < -neck_inset) & (cavity > neck_inset)
+        sample = core if np.any(core) else component
+        diam = float(2.0 * edt[sample].max())
         if diam >= min_blind:
             continue
         pk = np.argwhere(mask)
@@ -507,6 +776,7 @@ def fill_shallow_dimples(
                 ],
             }
         )
+    del labeled, edt, peaks, regions, air, band
     return out, filled
 
 
@@ -542,6 +812,7 @@ def extract_mesh(field: np.ndarray, env: Dict[str, Any], preset: Dict[str, Any])
     work = np.array(field, dtype=np.float32, copy=True)
     work[work == 0.0] = 1e-5
     verts, faces, _, _ = marching_cubes(work, 0.0, spacing=(h, h, h))
+    del work
     verts = verts + np.array([env["xs"][0], env["ys"][0], env["zs"][0]], dtype=np.float32)
     mesh = trimesh.Trimesh(verts, faces, process=True)
     mesh = _keep_largest(mesh)
@@ -590,8 +861,28 @@ def extract_mesh(field: np.ndarray, env: Dict[str, Any], preset: Dict[str, Any])
     return _keep_largest(mesh)
 
 
+def fill_enclosed_air(field: np.ndarray, max_voxels: int = 12) -> np.ndarray:
+    """Fill tiny enclosed air speckles so the lattice stays powder-open."""
+    air = field >= 0.0
+    labeled, n_comp = label(air, structure=np.ones((3, 3, 3), dtype=bool))
+    if n_comp == 0:
+        return field
+    boundary = np.zeros(air.shape, dtype=bool)
+    boundary[0] = boundary[-1] = True
+    boundary[:, 0] = boundary[:, -1] = True
+    boundary[:, :, 0] = boundary[:, :, -1] = True
+    open_ids = set(int(v) for v in np.unique(labeled[boundary & air]) if v > 0)
+    out = field
+    for pid in range(1, n_comp + 1):
+        if pid in open_ids:
+            continue
+        mask = labeled == pid
+        if int(mask.sum()) <= int(max_voxels):
+            out[mask] = np.minimum(out[mask], -0.04)
+    return out
+
+
 def _close_boundary(field: np.ndarray) -> np.ndarray:
-    field = field.copy()
     field[0] = field[-1] = 2.0
     field[:, 0] = field[:, -1] = 2.0
     field[:, :, 0] = field[:, :, -1] = 2.0
@@ -604,21 +895,37 @@ def build_voronoi_filigree(
     quality: str = "final",
     seed: int = 77,
     overrides: Optional[Dict[str, Any]] = None,
+    bores: Optional[Sequence[Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
     """Run the full optional Voronoi path on an envelope dict."""
     t0 = time.time()
     preset = get_preset(preset_name, quality=quality, overrides=overrides)
     grid = float(preset["grid_mm"])
     env = resample_envelope(env, grid)
-    _smooth_base_fields(env, float(preset["base_smooth_sigma_mm"]))
+    _smooth_base_fields(
+        env,
+        float(preset["base_smooth_sigma_mm"]),
+        fillet_mm=float(preset.get("rim_round_mm", 0.0)),
+    )
     rng = np.random.default_rng(int(seed))
-    sites, _site_L = generate_sites(env, preset, rng)
+    sites, site_L = generate_sites(env, preset, rng)
     _log(f"Voronoi sites: {len(sites)} ({preset['name']}, {quality}, grid {grid} mm)")
-    field = evaluate_voronoi_field(env, sites, preset)
+    field = evaluate_voronoi_field(env, sites, preset, site_L=site_L)
+    field = round_opening_rims(field, env, preset)
+    bore_list = list(bores or env.get("bores") or [])
+    if bore_list:
+        field = apply_bore_cuts(field, env, bore_list)
     field, filled = fill_shallow_dimples(field, env, preset)
     sigma = float(preset["pre_mc_smooth_sigma_mm"]) / grid
     if sigma > 1e-6:
-        field = gaussian_filter(field, sigma=sigma).astype(np.float32)
+        smoothed = gaussian_filter(field, sigma=sigma).astype(np.float32)
+        del field
+        field = smoothed
+    # Keep openings from sealing during the pre-MC polish.
+    field = np.maximum(field, env["shell_sdf"]).astype(np.float32)
+    if bore_list:
+        field = apply_bore_cuts(field, env, bore_list)
+    field = fill_enclosed_air(field)
     field = _close_boundary(field)
     mesh = extract_mesh(field, env, preset)
     qa = run_voronoi_qa(
@@ -634,6 +941,9 @@ def build_voronoi_filigree(
     )
     qa["dimples_filled"] = filled
     qa["runtime_s"] = round(time.time() - t0, 2)
+    qa["lip_bead_mm"] = float(preset.get("lip_bead_mm", 0.0))
+    qa["bores_applied"] = len(bore_list)
+    gc.collect()
     return {
         "mesh": mesh,
         "field": field,
@@ -659,16 +969,20 @@ def envelope_from_body(body, grid_mm: Optional[float] = None) -> Dict[str, Any]:
     }
     # Rear opening proxy: distance forward from the rear-most solid Y.
     solid = env["shell_sdf"] < 0.0
+    opening = None
     if np.any(solid):
         ys = env["ys"]
         y_idx = np.where(solid.any(axis=(0, 2)))[0]
         y_rear = float(ys[int(y_idx[0])]) if len(y_idx) else float(ys[0])
         Y = ys[None, :, None]
-        env["opening_sdf"] = np.broadcast_to((Y - y_rear).astype(np.float32), env["shell_sdf"].shape).copy()
+        opening = np.broadcast_to((Y - y_rear).astype(np.float32), env["shell_sdf"].shape).copy()
         # Front opening proxy from the forward-most cavity/air near the tip.
         y_tip = float(ys[int(y_idx[-1])]) if len(y_idx) else float(ys[-1])
         front = (y_tip - Y).astype(np.float32)
-        env["opening_sdf"] = np.minimum(env["opening_sdf"], np.broadcast_to(front, env["shell_sdf"].shape))
+        opening = np.minimum(opening, np.broadcast_to(front, env["shell_sdf"].shape))
+    env["opening_sdf"] = opening_field_from_shell(
+        env["shell_sdf"], env["outer_sdf"], env["cavity_sdf"], opening
+    )
     if grid_mm is not None:
         env = resample_envelope(env, float(grid_mm))
     return env
@@ -706,12 +1020,16 @@ def _load_sdf_npz(path: str) -> Dict[str, Any]:
         "outer_sdf": data["outer_sdf"],
         "cavity_sdf": data["cavity_sdf"],
     }
+    env["opening_sdf"] = data["opening_sdf"] if "opening_sdf" in data.files else None
+    env["keepout_sdf"] = data["keepout_sdf"] if "keepout_sdf" in data.files else None
+    env["spacing_grade_sdf"] = data["spacing_grade_sdf"] if "spacing_grade_sdf" in data.files else None
     if "shell_sdf" in data.files:
         env["shell_sdf"] = data["shell_sdf"]
     else:
-        env["shell_sdf"] = np.maximum(env["outer_sdf"], -env["cavity_sdf"]).astype(np.float32)
-    env["opening_sdf"] = data["opening_sdf"] if "opening_sdf" in data.files else None
-    env["keepout_sdf"] = data["keepout_sdf"] if "keepout_sdf" in data.files else None
+        env["shell_sdf"] = reconstruct_shell_sdf(env)
+    env["opening_sdf"] = opening_field_from_shell(
+        env["shell_sdf"], env["outer_sdf"], env["cavity_sdf"], env.get("opening_sdf")
+    )
     return env
 
 
@@ -724,7 +1042,11 @@ def _npz_grid_mm(data) -> float:
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="Optional Voronoi Organic Filigree builder.")
-    parser.add_argument("--preset", default="pa12s_vapor", help="pa12s_vapor or titanium_dmls")
+    parser.add_argument(
+        "--preset",
+        default="pa12s_vapor",
+        help="pa12s_vapor, titanium_dmls, or titanium_dmls_light",
+    )
     parser.add_argument("--quality", default="final", choices=("smoke", "draft", "final"))
     parser.add_argument("--out", required=True, help="Output directory")
     parser.add_argument("--name", default="voronoi_filigree")
@@ -733,6 +1055,18 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument("--demo-shell", action="store_true", help="Build the synthetic demo shell")
     parser.add_argument("--seed", type=int, default=77)
     parser.add_argument("--list-presets", action="store_true")
+    parser.add_argument(
+        "--grid-mm",
+        type=float,
+        default=None,
+        help="Override working grid. titanium_dmls defaults to 0.12 mm; 0.10 mm is for 32 GB+ machines.",
+    )
+    parser.add_argument(
+        "--graded-spacing",
+        action="store_true",
+        help="Use finer site spacing near rims, thin walls, and specified pressure zones.",
+    )
+    parser.add_argument("--bores-json", help="Optional JSON list of fastener / lock bore cuts")
     args = parser.parse_args(argv)
 
     if args.list_presets:
@@ -740,7 +1074,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return 0
 
     resolve_preset_name(args.preset)
-    preset = get_preset(args.preset, quality=args.quality)
+    overrides: Dict[str, Any] = {}
+    if args.grid_mm is not None:
+        overrides["grid_mm"] = float(args.grid_mm)
+    if args.graded_spacing:
+        overrides["graded_spacing"] = True
+    preset = get_preset(args.preset, quality=args.quality, overrides=overrides or None)
     if args.demo_shell:
         env = make_demo_envelope(grid_mm=float(preset["grid_mm"]), wall_mm=float(preset["wall_thickness_mm"]))
     elif args.sdf_npz:
@@ -752,7 +1091,20 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         parser.error("Provide --demo-shell, --sdf-npz, or --mesh")
         return 2
 
-    result = build_voronoi_filigree(env, preset_name=args.preset, quality=args.quality, seed=args.seed)
+    bores = None
+    if args.bores_json:
+        with open(args.bores_json, "r", encoding="utf-8") as fh:
+            bores = json.load(fh)
+        env["bores"] = bores
+
+    result = build_voronoi_filigree(
+        env,
+        preset_name=args.preset,
+        quality=args.quality,
+        seed=args.seed,
+        overrides=overrides or None,
+        bores=bores,
+    )
     paths = save_outputs(result, args.out, name=args.name)
     qa = result["qa"]
     _log(
