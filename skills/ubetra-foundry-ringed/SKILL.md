@@ -62,6 +62,7 @@ These values come from the repository example. They are measurements of that cag
 - **Titanium filigree:** solid narrow neck plus an extended coronal-lip band (about 16 mm solid span, centered on the solved headlock lip). Half-wall semicircular edge rounding (`R ≈ 0.5 × local wall`, capped about 1.1 mm). Bridge hard minimum 1.0 mm, target 1.5–2.3 mm. Full half-wall rounding on both inner and outer skins, about 1.0 mm in-plane corner rounding, and volume-preserving Taubin smoothing so every strut has a pill or stadium cross-section.
 - **Celtic wireframe:** rounded interlaced bars (target at least 1.5 mm, floor 1.0 mm) joined to solid bands. No flat-sided slots or pointed finials. Every bar junction and collar transition stays fully rounded.
 - **Solid keep-out zones:** top rear ring pad, top head crest, rear entrance rim, front tip border, drainage slot border, and screw bosses.
+- **Voronoi Organic Filigree (optional):** organic open-cell shell from [`docs/VORONOI_FILIGREE.md`](../../docs/VORONOI_FILIGREE.md). Use `pa12s_vapor` for PA12 / PA12 S and `titanium_dmls` for titanium. Keep the same solid keep-out zones, including the top lock pad and screw bosses.
 
 ## Hardware
 

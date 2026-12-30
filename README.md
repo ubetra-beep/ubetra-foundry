@@ -24,7 +24,7 @@ Ubetra Foundry turns a short anatomy brief into print-ready cage geometry. Agent
 
 [`skills/ubetra-foundry/SKILL.md`](skills/ubetra-foundry/SKILL.md) stays the shared entry point for intake, materials, QA, watermarking, and delivery. In two or three prompts the skills produce:
 
-- Watertight 3MF/STL parametric cages in solid, titanium filigree, or ornate Celtic wireframe
+- Watertight 3MF/STL parametric cages in solid, titanium filigree, ornate Celtic wireframe, or optional Voronoi Organic Filigree
 - Ergonomic pressure-point-free base rings (numbered sizes `#0`–`#7` with inner diameters `38.1 mm`–`60.3 mm`, round, Curved/Ergo, Thicker Ring, or Oval/Anatomical), with a longer dorsal wall on downward-angled ringed cages for an anti-pinch ball gap
 - A proven frenum-piercing lock, or a two-screw M4 security top lock with at least 4 mm straight thread engagement and at least 1.2 mm blind ceiling skin
 - A hybrid construction guide for a curved ring, locking lug, and smooth clamshell. The bundled generator does not automatically build that assembly. Reference screenshots are in [`media/hybrid/`](media/hybrid/).
@@ -33,6 +33,8 @@ Ubetra Foundry turns a short anatomy brief into print-ready cage geometry. Agent
 - Optional barrel-lock hardware for later projects, when a user wants a barrel lock instead of a security screw: [`hardware/optional-barrel-lock/`](hardware/optional-barrel-lock/). Credit Reddit user u/newbie-sub. Source: https://www.printables.com/model/1828456-interface-and-burg-wachter-me2-models. Those assets are CC BY-NC-SA.
 
 The bundled generator is an analytic signed-distance-field pipeline. Draft meshes use 0.4 mm voxels; final meshes use 0.22 mm voxels. Each run writes a new versioned folder, a QA report, and multi-angle renders. Hybrid rings and clamshells are built by hand in that same pipeline.
+
+Optional **Voronoi Organic Filigree** builds an organic, breathable cellular cage or shell from a solid envelope. Use preset `pa12s_vapor` for HP MJF PA12 S with vapor smoothing, or `titanium_dmls` for DMLS Ti-6Al-4V with surface polishing. Details: [`docs/VORONOI_FILIGREE.md`](docs/VORONOI_FILIGREE.md).
 
 ## Quick Start (3 Prompts)
 
@@ -108,6 +110,16 @@ python skills/ubetra-foundry/scripts/generate.py \
 
 See `skills/ubetra-foundry/scripts/schema.json` for the JSON spec and `skills/ubetra-foundry/scripts/presets/` for starter files. Custom filigree, wireframe, bent-spine, ring-lock, and modular-insert assemblies are built in the same SDF pipeline (`sdf_ops.py`). The hybrid ring, locking lug, and clamshell are a manual construction described in [`skills/ubetra-foundry-hybrid/SKILL.md`](skills/ubetra-foundry-hybrid/SKILL.md).
 
+Optional Voronoi Organic Filigree:
+
+```bash
+python skills/ubetra-foundry/scripts/voronoi_filigree.py \
+  --preset pa12s_vapor --demo-shell --quality draft --out voronoi_pa12_v1
+python skills/ubetra-foundry/scripts/generate.py \
+  --spec skills/ubetra-foundry/scripts/presets/example_frenum.json \
+  --out cage_voronoi_v1 --final --voronoi-preset pa12s_vapor
+```
+
 Headlock placement uses `anatomy.glans_length_mm` (tip-to-corona length) and `anatomy.headlock_adjust_mm` (default 0; positive moves the lip rearward). The generator starts at the frontmost inside tip and walks backward by `glans_length_mm + headlock_adjust_mm` along the overall cage bend, ignoring local corona and glans contour. On a straight cage the lip Y is approximately inside-tip Y minus glans length minus the adjustment. Overall length and the tip stay fixed. The solved station is written to `report.json` plus `section_side.png`. Credit: tdfun suggested this control. Apps that wrap the skill should collect both values, omit legacy `waist_y_mm` on new designs, and treat a placement error as a request to change the measurement rather than clamping. Intake accepts glans lengths 16–50 mm; the generator also requires `glans_length_mm + headlock_adjust_mm` of at least 14 mm and a 16 mm rear sleeve.
 
 ### 3. Intake, then a minimal copy-paste prompt
@@ -158,6 +170,7 @@ NOTICE.md
 docs/PROCESS.md
 docs/EXAMPLE_PROMPTS.md
 docs/AGENT_INTAKE_SCRIPT.md
+docs/VORONOI_FILIGREE.md
 examples/celtic-ringed-cage/   # ringed Celtic STLs, measurements, test prompt
 hardware/optional-barrel-lock/ # optional ME/2 barrel-lock interface for later projects
 skills/README.md
@@ -166,6 +179,9 @@ skills/ubetra-foundry/references/README.md
 skills/ubetra-foundry/scripts/
 skills/ubetra-foundry/scripts/intake_wizard.py
 skills/ubetra-foundry/scripts/watermark.py
+skills/ubetra-foundry/scripts/voronoi_filigree.py
+skills/ubetra-foundry/scripts/voronoi_presets.py
+skills/ubetra-foundry/scripts/voronoi_qa.py
 skills/ubetra-foundry-ringless/SKILL.md
 skills/ubetra-foundry-ringed/SKILL.md
 skills/ubetra-foundry-hybrid/SKILL.md

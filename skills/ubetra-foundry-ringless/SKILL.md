@@ -40,7 +40,7 @@ Ringless cages use `anatomy.glans_length_mm` and `anatomy.headlock_adjust_mm` di
 2. Offset the cavity outward by the wall thickness to get the outer skin. Keep the interior smooth, with no ridges or bumps.
 3. Cut the front tip opening and any drainage slot. Round every rim.
 4. Add the piercing lock. Cut every hole directly in the SDF with rounded intersections: about 0.6–0.8 mm fillets at hole mouths, about 0.4 mm where the counterbore floor meets the bore, and a rounded blind-hole bottom.
-5. For a standard solid or piercing build, `generate.py` can emit the cage from a spec JSON. Custom filigree or wireframe shells still use the same SDF pipeline described in the shared skill.
+5. For a standard solid or piercing build, `generate.py` can emit the cage from a spec JSON. Custom filigree or wireframe shells still use the same SDF pipeline described in the shared skill. Optional Voronoi Organic Filigree uses [`docs/VORONOI_FILIGREE.md`](../../docs/VORONOI_FILIGREE.md) with `pa12s_vapor` or `titanium_dmls`. Keep the rear rim, front opening, headlock band, and piercing bosses solid.
 
 ### Frenum lock (proven)
 
