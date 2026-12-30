@@ -34,7 +34,7 @@ Ubetra Foundry turns a short anatomy brief into print-ready cage geometry. Agent
 
 The bundled generator is an analytic signed-distance-field pipeline. Draft meshes use 0.4 mm voxels; final meshes use 0.22 mm voxels. Each run writes a new versioned folder, a QA report, and multi-angle renders. Hybrid rings and clamshells are built by hand in that same pipeline.
 
-Optional **Voronoi Organic Filigree** builds an organic, breathable cellular cage or shell from a solid envelope. Use preset `pa12s_vapor` for HP MJF PA12 S with vapor smoothing, or `titanium_dmls` for DMLS Ti-6Al-4V with surface polishing. Details: [`docs/VORONOI_FILIGREE.md`](docs/VORONOI_FILIGREE.md).
+Optional **Voronoi Organic Filigree** builds an organic, breathable cellular cage or shell from a solid envelope. Use preset `pa12s_vapor` for HP MJF PA12 S with vapor smoothing, `titanium_dmls` for DMLS Ti-6Al-4V with surface polishing, or `titanium_dmls_light` for a minimum-mass titanium lattice. Nose and rear rims stay flush and symmetrically rounded, with no raised lip beads. The default titanium final grid is 0.12 mm; `--grid-mm 0.10` is for 32 GB+ machines. Details: [`docs/VORONOI_FILIGREE.md`](docs/VORONOI_FILIGREE.md).
 
 ## Quick Start (3 Prompts)
 

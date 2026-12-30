@@ -75,7 +75,7 @@ def main():
     ap.add_argument(
         "--voronoi-preset",
         default=None,
-        help="Optional Voronoi Organic Filigree preset: pa12s_vapor or titanium_dmls.",
+        help="Optional Voronoi Organic Filigree preset: pa12s_vapor, titanium_dmls, or titanium_dmls_light.",
     )
     args = ap.parse_args()
 

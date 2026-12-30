@@ -62,7 +62,7 @@ Other piercing modes (`ampallang`, `apadravya`, `pa` / `prince_albert`, `reverse
 
 **Shell and material**
 
-Solid, titanium filigree, ornate Celtic wireframe, or optional Voronoi Organic Filigree. Materials, for now: `PA12`, `PA12 S`, `316L Stainless`, `Ti-6Al-4V Titanium`. Follow [`docs/AGENT_INTAKE_SCRIPT.md`](AGENT_INTAKE_SCRIPT.md) or `skills/ubetra-foundry/scripts/intake_wizard.py`. For a breathable cellular shell, use [`docs/VORONOI_FILIGREE.md`](VORONOI_FILIGREE.md) with preset `pa12s_vapor` or `titanium_dmls`.
+Solid, titanium filigree, ornate Celtic wireframe, or optional Voronoi Organic Filigree. Materials, for now: `PA12`, `PA12 S`, `316L Stainless`, `Ti-6Al-4V Titanium`. Follow [`docs/AGENT_INTAKE_SCRIPT.md`](AGENT_INTAKE_SCRIPT.md) or `skills/ubetra-foundry/scripts/intake_wizard.py`. For a breathable cellular shell, use [`docs/VORONOI_FILIGREE.md`](VORONOI_FILIGREE.md) with preset `pa12s_vapor`, `titanium_dmls`, or `titanium_dmls_light`. Keep nose and rear rims flush and symmetrically rounded.
 
 ## Step 2: Fast draft pass, then final mesh
 

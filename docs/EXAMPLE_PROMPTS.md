@@ -30,7 +30,7 @@ After the revision, re-verify 360° 6-axis views and dihedral angles before expo
 
 ## Prompt 1a (Optional Voronoi Organic Filigree)
 
-Use this only when the brief asks for an organic, breathable cellular shell. Load the shared skill, the matching type skill, and [`docs/VORONOI_FILIGREE.md`](VORONOI_FILIGREE.md). PA12 / PA12 S uses `pa12s_vapor`. Ti-6Al-4V uses `titanium_dmls`.
+Use this only when the brief asks for an organic, breathable cellular shell. Load the shared skill, the matching type skill, and [`docs/VORONOI_FILIGREE.md`](VORONOI_FILIGREE.md). PA12 / PA12 S uses `pa12s_vapor`. Ti-6Al-4V uses `titanium_dmls`, or `titanium_dmls_light` when the brief asks for minimum safe mass. Keep nose and rear rims flush and symmetrically rounded, with no raised lip beads.
 
 ```
 Use `ubetra-foundry` to design a Voronoi Organic Filigree cage with a proven frenum piercing lock for PA12 S, preset pa12s_vapor:
@@ -43,7 +43,7 @@ Use `ubetra-foundry` to design a Voronoi Organic Filigree cage with a proven fre
 Keep rims, openings, and screw bosses solid. Require watertightness, one body, and zero enclosed voids.
 ```
 
-For titanium, keep the same measurements, set material to `Ti-6Al-4V Titanium`, and use preset `titanium_dmls`.
+For titanium, keep the same measurements, set material to `Ti-6Al-4V Titanium`, and use preset `titanium_dmls`. Use `titanium_dmls_light` only when the brief asks for the lightest safe titanium lattice.
 
 ## Prompt 1b (Ringless Frenum Cage)
 

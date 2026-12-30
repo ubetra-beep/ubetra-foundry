@@ -72,7 +72,7 @@ Apply the matching rules without asking again unless the user objects:
 - `Solid`
 - `Titanium Filigree / Organic Lattice`
 - `Ornate / Celtic Wireframe`
-- `Voronoi Organic Filigree` (optional breathable cellular shell; PA12 / PA12 S → `pa12s_vapor`, titanium → `titanium_dmls`; see [`VORONOI_FILIGREE.md`](VORONOI_FILIGREE.md))
+- `Voronoi Organic Filigree` (optional breathable cellular shell; PA12 / PA12 S → `pa12s_vapor`, titanium → `titanium_dmls`, minimum-mass titanium → `titanium_dmls_light`; see [`VORONOI_FILIGREE.md`](VORONOI_FILIGREE.md))
 
 **4. Retention / hardware** — match the cage type:
 

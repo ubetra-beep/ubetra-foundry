@@ -216,7 +216,7 @@
             "string",
             "null"
           ],
-          "description": "Optional Voronoi Organic Filigree preset: pa12s_vapor or titanium_dmls. When set, generate.py builds the solid envelope first, then applies the Voronoi path."
+          "description": "Optional Voronoi Organic Filigree preset: pa12s_vapor, titanium_dmls, or titanium_dmls_light. When set, generate.py builds the solid envelope first, then applies the Voronoi path."
         },
         "superellipse_n": {
           "type": "number",
