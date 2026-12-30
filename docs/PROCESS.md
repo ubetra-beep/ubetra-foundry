@@ -62,13 +62,13 @@ Other piercing modes (`ampallang`, `apadravya`, `pa` / `prince_albert`, `reverse
 
 **Shell and material**
 
-Solid, titanium filigree, or ornate Celtic wireframe. Materials, for now: `PA12`, `PA12 S`, `316L Stainless`, `Ti-6Al-4V Titanium`. Follow [`docs/AGENT_INTAKE_SCRIPT.md`](AGENT_INTAKE_SCRIPT.md) or `skills/ubetra-foundry/scripts/intake_wizard.py`.
+Solid, titanium filigree, ornate Celtic wireframe, or optional Voronoi Organic Filigree. Materials, for now: `PA12`, `PA12 S`, `316L Stainless`, `Ti-6Al-4V Titanium`. Follow [`docs/AGENT_INTAKE_SCRIPT.md`](AGENT_INTAKE_SCRIPT.md) or `skills/ubetra-foundry/scripts/intake_wizard.py`. For a breathable cellular shell, use [`docs/VORONOI_FILIGREE.md`](VORONOI_FILIGREE.md) with preset `pa12s_vapor` or `titanium_dmls`.
 
 ## Step 2: Fast draft pass, then final mesh
 
 Keep compute low by proving shape before the fine mesh.
 
-1. Write a spec JSON per `skills/ubetra-foundry/scripts/schema.json` for standard solid or piercing builds. Custom filigree, wireframe, bent-spine, ring-lock, hybrid, and modular-insert assemblies use the same SDF pipeline (`sdf_ops.py` with numpy, scipy, scikit-image, trimesh, manifold3d). Use smooth SDF unions and subtractions. Do not apply hard post-mesh booleans or mesh-offset pads. A hybrid ring, locking lug, and clamshell are built by hand from [`skills/ubetra-foundry-hybrid/SKILL.md`](../skills/ubetra-foundry-hybrid/SKILL.md); `generate.py` does not emit that assembly.
+1. Write a spec JSON per `skills/ubetra-foundry/scripts/schema.json` for standard solid or piercing builds. Custom filigree, wireframe, bent-spine, ring-lock, hybrid, and modular-insert assemblies use the same SDF pipeline (`sdf_ops.py` with numpy, scipy, scikit-image, trimesh, manifold3d). Use smooth SDF unions and subtractions. Do not apply hard post-mesh booleans or mesh-offset pads. A hybrid ring, locking lug, and clamshell are built by hand from [`skills/ubetra-foundry-hybrid/SKILL.md`](../skills/ubetra-foundry-hybrid/SKILL.md); `generate.py` does not emit that assembly. Optional Voronoi Organic Filigree starts from the solid envelope, then runs `voronoi_filigree.py` or `generate.py --voronoi-preset`. Keep that path on continuous float SDFs.
 2. Draft at **0.4 mm** voxels:
 
    ```bash

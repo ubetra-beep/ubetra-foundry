@@ -72,6 +72,7 @@ Apply the matching rules without asking again unless the user objects:
 - `Solid`
 - `Titanium Filigree / Organic Lattice`
 - `Ornate / Celtic Wireframe`
+- `Voronoi Organic Filigree` (optional breathable cellular shell; PA12 / PA12 S → `pa12s_vapor`, titanium → `titanium_dmls`; see [`VORONOI_FILIGREE.md`](VORONOI_FILIGREE.md))
 
 **4. Retention / hardware** — match the cage type:
 
@@ -96,7 +97,7 @@ Suggested Round 1 wording:
 To size the first watertight build I need these choices:
 1. Cage type: ringless, ringed, or hybrid
 2. Material: PA12, PA12 S, 316L Stainless, or Ti-6Al-4V Titanium
-3. Style: Solid, Titanium Filigree / Organic Lattice, or Ornate / Celtic Wireframe
+3. Style: Solid, Titanium Filigree / Organic Lattice, Ornate / Celtic Wireframe, or optional Voronoi Organic Filigree
 4. Lock: matching the cage type (piercing lock, two-screw M4 top lock, or curved ring + two-piece clamshell)
 5. Hang: Straight ~3°, or Curved downward 15°–25°
 ```
@@ -188,7 +189,7 @@ Imported files:  [none / author + source URL + allowlisted license]
 Cage type:       [ringless / ringed / hybrid]
 Type skill:      [matching SKILL.md]
 Material:        [one of the four] ([density] g/cm³)
-Style:           [Solid / Filigree / Celtic]
+Style:           [Solid / Filigree / Celtic / Voronoi]
 Retention:       [frenum / other / ring-lock / hybrid clamshell]
 Lock hardware:   [type default / optional barrel lock]
 Bend:            [Straight ~3° / Curved N°]

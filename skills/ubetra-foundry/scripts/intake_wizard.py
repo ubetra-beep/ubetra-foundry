@@ -98,6 +98,7 @@ STYLES = (
     "Solid",
     "Titanium Filigree / Organic Lattice",
     "Ornate / Celtic Wireframe",
+    "Voronoi Organic Filigree",
 )
 
 STYLE_ALIASES = {
@@ -112,6 +113,11 @@ STYLE_ALIASES = {
     "ornate": "Ornate / Celtic Wireframe",
     "ornate / celtic wireframe": "Ornate / Celtic Wireframe",
     "ornate/celtic wireframe": "Ornate / Celtic Wireframe",
+    "voronoi": "Voronoi Organic Filigree",
+    "voronoi organic filigree": "Voronoi Organic Filigree",
+    "organic filigree": "Voronoi Organic Filigree",
+    "organic voronoi": "Voronoi Organic Filigree",
+    "breathable voronoi": "Voronoi Organic Filigree",
 }
 
 RETENTION_RING = "Ball-Trap Base Ring + Two-Screw M4 Security Top Lock"
@@ -702,6 +708,15 @@ def build_spec(answers: Dict[str, Any]) -> Dict[str, Any]:
             "print_proven": False,
         }
         spec["build"]["path"] = "manual SDF construction following skills/ubetra-foundry-hybrid/SKILL.md"
+    if answers["style"] == "Voronoi Organic Filigree":
+        material = answers["material"]
+        preset = "pa12s_vapor" if material in ("PA12", "PA12 S") else "titanium_dmls"
+        spec["voronoi_preset"] = preset
+        spec["build"]["path"] = (
+            "optional Voronoi Organic Filigree via skills/ubetra-foundry/scripts/voronoi_filigree.py "
+            f"or generate.py --voronoi-preset {preset}"
+        )
+        spec["build"]["voronoi_doc"] = "docs/VORONOI_FILIGREE.md"
     return spec
 
 
@@ -756,6 +771,11 @@ def format_prompt(spec: Dict[str, Any]) -> str:
         )
     if spec["addons"]["removable_spiked_clamshell"]:
         lines.append("- Optional addon: removable two-piece bolted spiked clamshell, post-install only")
+    if spec.get("voronoi_preset"):
+        lines.append(
+            f"- Optional Voronoi Organic Filigree preset: {spec['voronoi_preset']} "
+            "(docs/VORONOI_FILIGREE.md). Keep rims, openings, and bosses solid."
+        )
     if bend["longer_dorsal_wall"]:
         lines.append("- Longer dorsal wall and angled rear entrance for the downward ring-locked hang")
     imported = (spec.get("provenance") or {}).get("imported_files")

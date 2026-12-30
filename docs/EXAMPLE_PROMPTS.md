@@ -28,6 +28,23 @@ Revise the current cage from this markup. Keep everything I didn't mark unchange
 
 After the revision, re-verify 360° 6-axis views and dihedral angles before export.
 
+## Prompt 1a (Optional Voronoi Organic Filigree)
+
+Use this only when the brief asks for an organic, breathable cellular shell. Load the shared skill, the matching type skill, and [`docs/VORONOI_FILIGREE.md`](VORONOI_FILIGREE.md). PA12 / PA12 S uses `pa12s_vapor`. Ti-6Al-4V uses `titanium_dmls`.
+
+```
+Use `ubetra-foundry` to design a Voronoi Organic Filigree cage with a proven frenum piercing lock for PA12 S, preset pa12s_vapor:
+- Coverage length: 68 mm
+- Rear shaft entrance: 36 × 32 mm
+- Glans length: 26 mm dorsal, tip to corona
+- Headlock adjustment: 0 mm
+- Coronal neck-down: 29 × 26 mm (63° headlock)
+- Internal head: 35 × 32 mm
+Keep rims, openings, and screw bosses solid. Require watertightness, one body, and zero enclosed voids.
+```
+
+For titanium, keep the same measurements, set material to `Ti-6Al-4V Titanium`, and use preset `titanium_dmls`.
+
 ## Prompt 1b (Ringless Frenum Cage)
 
 ```

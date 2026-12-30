@@ -72,6 +72,11 @@ def main():
     mode.add_argument("--final", action="store_true", help="High-resolution final build (0.22 mm voxels).")
     ap.add_argument("--voxel-mm", type=float, default=None, help="Override voxel size in mm.")
     ap.add_argument("--no-render", action="store_true", help="Skip VTK image rendering.")
+    ap.add_argument(
+        "--voronoi-preset",
+        default=None,
+        help="Optional Voronoi Organic Filigree preset: pa12s_vapor or titanium_dmls.",
+    )
     args = ap.parse_args()
 
     t0 = time.time()
@@ -123,8 +128,49 @@ def main():
         headlock["piercing"] = piercing_fit
         body_info["headlock"] = headlock
 
-    final_sdf, _, p_info = apply_piercing(body, spec)
-    _log(f"Piercing ({p_info['type']}, {p_info['status']}) applied ({time.time() - t0:.1f}s)")
+    voronoi_preset = args.voronoi_preset or (spec.get("shell") or {}).get("voronoi_preset")
+    voronoi_qa = None
+    if voronoi_preset:
+        from body import BodyResult
+        from voronoi_filigree import build_voronoi_filigree, cubic_resample, envelope_from_body
+        from voronoi_presets import get_preset
+
+        quality = "final" if args.final else "draft"
+        vpreset = get_preset(voronoi_preset, quality=quality)
+        env = envelope_from_body(body, grid_mm=float(vpreset["grid_mm"]))
+        pierced_solid, _, p_info = apply_piercing(body, spec)
+        pierced_rs = cubic_resample(pierced_solid, body.xs, body.ys, body.zs, env["xs"], env["ys"], env["zs"])
+        shell_rs = cubic_resample(body.shell_sdf, body.xs, body.ys, body.zs, env["xs"], env["ys"], env["zs"])
+        # Bosses are solid in the pierced field and air in the unpierced shell.
+        boss = (pierced_rs < -0.05) & (shell_rs > 0.05)
+        if np.any(boss):
+            from scipy.ndimage import distance_transform_edt, gaussian_filter
+            # Keep-out helper distance only; the working Voronoi field stays continuous.
+            occ = gaussian_filter(boss.astype(np.float32), sigma=max(1.0, 0.8 / float(env["grid_mm"])))
+            inside = occ > 0.22
+            grid = float(env["grid_mm"])
+            dist_out = distance_transform_edt(~inside) * grid
+            dist_in = distance_transform_edt(inside) * grid
+            env["keepout_sdf"] = (dist_out - dist_in).astype(np.float32)
+        _log(f"Voronoi Organic Filigree ({vpreset['name']}, {quality}, grid {vpreset['grid_mm']} mm)...")
+        vres = build_voronoi_filigree(env, preset_name=vpreset["name"], quality=quality)
+        voronoi_qa = vres["qa"]
+        body = BodyResult(
+            xs=env["xs"],
+            ys=env["ys"],
+            zs=env["zs"],
+            h=float(env["grid_mm"]),
+            outer_sdf=env["outer_sdf"],
+            cavity_sdf=env["cavity_sdf"],
+            shell_sdf=vres["field"],
+            profile_info=body.profile_info,
+        )
+        h = float(env["grid_mm"])
+        final_sdf, _, p_info = apply_piercing(body, spec)
+        _log(f"Piercing ({p_info['type']}, {p_info['status']}) re-applied on Voronoi field ({time.time() - t0:.1f}s)")
+    else:
+        final_sdf, _, p_info = apply_piercing(body, spec)
+        _log(f"Piercing ({p_info['type']}, {p_info['status']}) applied ({time.time() - t0:.1f}s)")
     mesh, genus = _extract_manifold_mesh(final_sdf, body.xs, body.ys, body.zs, h)
     del body, final_sdf
     gc.collect()
@@ -155,6 +201,9 @@ def main():
         "runtime_s": round(time.time() - t0, 2),
         "files": {"3mf": path_3mf, "stl": stl_exported},
     }
+    if voronoi_qa is not None:
+        report["voronoi"] = voronoi_qa
+        report["build"]["voronoi_preset"] = voronoi_preset
 
     # Render grid & closeups
     if not args.no_render:
