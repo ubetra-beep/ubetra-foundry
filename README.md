@@ -14,6 +14,10 @@ Ubetra Foundry is free and open-source. If you find this useful, tips are welcom
 
 *Hybrid ring + clamshell assembly: Ti piercing tube, M4 security bolt, ring, clamshell, 2x M4 security set screws. [Open full MP4 (`media/hybrid_assembly_v2.mp4`)](media/hybrid_assembly_v2.mp4).*
 
+[![Voronoi growth cinematic](media/voronoi_growth_titanium.webp)](media/voronoi_growth_titanium.mp4)
+
+*Voronoi growth cinematic: titanium Voronoi Organic Filigree (`--voronoi-preset titanium_dmls_light`) growing organically, rendered in Blender Cycles on a Colab GPU. [Open full MP4 (`media/voronoi_growth_titanium.mp4`)](media/voronoi_growth_titanium.mp4).*
+
 Ubetra Foundry turns a short anatomy brief into print-ready cage geometry. Agents follow [`docs/AGENT_INTAKE_SCRIPT.md`](docs/AGENT_INTAKE_SCRIPT.md) (or `skills/ubetra-foundry/scripts/intake_wizard.py`) so a first watertight build can start from a few prompts. Designs are built from a functional brief, pictures of the user's own body parts, and measurements. [`skills/ubetra-commercial-readiness/SKILL.md`](skills/ubetra-commercial-readiness/SKILL.md) checks at intake and before export whether the output is commercially safe or not product-ready because of third-party IP risk. Currently supported materials: `PA12`, `PA12 S`, `316L Stainless`, and `Ti-6Al-4V Titanium`. Intake asks which cage type to build:
 
 | Type | What it is | Skill |
@@ -187,7 +191,7 @@ skills/ubetra-foundry-ringed/SKILL.md
 skills/ubetra-foundry-hybrid/SKILL.md
 skills/ubetra-commercial-readiness/SKILL.md
 skills/ubetra-commercial-readiness/references/CHECKLIST.md
-media/                  # showcase MP4, looping WebP preview, PNG renders, and hybrid screenshots
+media/                  # showcase MP4s, looping WebP previews, PNG renders, and hybrid screenshots
 media/hybrid/           # hybrid assembled, multi-angle, clamshell, and cross-section screenshots
 ```
 
